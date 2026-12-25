@@ -521,7 +521,6 @@
     >
       <div class="modal card property-editor">
         <header>
-          <p class="eyebrow">{t("Property definition")}</p>
           <h2 id="property-editor-title">
             {editing
               ? t("Create successor to r{revision}", {

@@ -782,7 +782,6 @@
     <div class="modal card">
       <div class="card-header">
         <div>
-          <p class="eyebrow">{t("Versioned projection")}</p>
           <h2 id="embedding-editor-heading">
             {t("Add a catalogue embedding model")}
           </h2>

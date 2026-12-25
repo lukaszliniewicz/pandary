@@ -1048,7 +1048,6 @@
     <div class="modal card">
       <div class="card-header">
         <div>
-          <p class="eyebrow">{t("Virtual collection")}</p>
           <h2 id="collection-dialog-title">
             {editingCollection ? t("Rename collection") : t("Add collection")}
           </h2>
@@ -1106,7 +1105,6 @@
     <div class="modal card">
       <div class="card-header">
         <div>
-          <p class="eyebrow">{t("New location")}</p>
           <h2 id="place-dialog-title">
             {t("Add something you can put things in")}
           </h2>
@@ -1203,7 +1201,6 @@
     <div class="modal card type-manager" inert={typeDialogOpen}>
       <div class="card-header">
         <div>
-          <p class="eyebrow">{t("Workspace vocabulary")}</p>
           <h2 id="manage-place-types-title">{t("Manage place types")}</h2>
           <p class="muted small-copy">
             {t(
@@ -1307,9 +1304,6 @@
     <div class="modal card type-editor">
       <div class="card-header">
         <div>
-          <p class="eyebrow">
-            {editingKind ? t("Edit place type") : t("New place type")}
-          </p>
           <h2 id="place-type-dialog-title">
             {editingKind
               ? kindName(editingKind.display_name)
@@ -1650,9 +1644,6 @@
   .modal {
     width: min(100%, 34rem);
     box-shadow: var(--shadow-md);
-  }
-  .modal .eyebrow {
-    margin-bottom: 0.2rem;
   }
   .modal-form {
     display: grid;

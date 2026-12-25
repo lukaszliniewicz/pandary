@@ -418,7 +418,6 @@
 <section class="card pack-manager" aria-labelledby="category-pack-title">
   <header class="pack-header">
     <div>
-      <p class="eyebrow">{t("Curated vocabulary")}</p>
       <h2 id="category-pack-title">{t("Category packs")}</h2>
       <p class="muted small-copy">
         {t(
@@ -539,7 +538,6 @@
   >
     <header class="pack-preview-header">
       <div>
-        <p class="eyebrow">{t("Authoritative preview")}</p>
         <h2 id="category-pack-preview-title">
           {preview?.display_name
             ? categoryName(preview.display_name)

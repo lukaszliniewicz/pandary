@@ -62,13 +62,6 @@
       : "";
   }
 
-  function eventTypeLabel(type: string): string {
-    if (type === "split") return t("split event");
-    if (type === "crop") return t("crop event");
-    if (type === "merge") return t("merge event");
-    return t("{eventType} event", { eventType: type });
-  }
-
   function snapshotText(snapshot: Record<string, unknown>): string {
     const pieces = [snapshotKind(snapshot.kind_key), snapshot.title].filter(
       (value): value is string => typeof value === "string" && Boolean(value),
@@ -92,7 +85,6 @@
               />{:else}<GitMerge size={19} />{/if}</span
           >
           <div>
-            <p class="eyebrow">{eventTypeLabel(event.event_type)}</p>
             <h2>
               {takenCount(event) !== null
                 ? t("{count} taken from a lot", {

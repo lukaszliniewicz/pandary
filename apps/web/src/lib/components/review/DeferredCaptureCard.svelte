@@ -6,7 +6,6 @@
   import { mediaUrl } from "$lib/api/client";
   import type { EvidenceLightboxImage } from "$lib/evidenceLightbox";
   import { t } from "$lib/i18n";
-  import { kindName } from "$lib/i18n/builtInNames";
 
   const PROCESSING_STATES: Record<string, string> = {
     queued: t("queued"),
@@ -21,11 +20,6 @@
 
   function processingStateLabel(state: string): string {
     return PROCESSING_STATES[state] ?? state.replaceAll("_", " ");
-  }
-
-  function nodeKindLabel(kind: string): string {
-    const text = kind.replaceAll("_", " ");
-    return kindName(text.charAt(0).toLocaleUpperCase() + text.slice(1));
   }
 
   interface Props {
@@ -59,11 +53,6 @@
 <article class="card deferred-capture">
   <header class="deferred-heading">
     <div>
-      <p class="eyebrow">
-        {t("Captured {kind}", {
-          kind: nodeKindLabel(currentDeferredCapture.node_kind),
-        })}
-      </p>
       <h2 tabindex="-1" bind:this={deferredCardHeading}>
         {currentDeferredCapture.node_title}
       </h2>
@@ -224,9 +213,6 @@
   }
   .deferred-heading > div {
     min-width: 0;
-  }
-  .deferred-heading .eyebrow {
-    margin: 0 0 0.2rem;
   }
   .deferred-heading h2 {
     margin: 0;

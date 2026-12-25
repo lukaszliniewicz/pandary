@@ -1207,13 +1207,6 @@
     <div class="modal card">
       <div class="card-header">
         <div>
-          <p class="eyebrow">
-            {modalMode === "guided"
-              ? t("Guided setup")
-              : profileMode === "successor"
-                ? t("Successor workflow revision")
-                : t("Advanced processing")}
-          </p>
           <h2 id="processing-profile-title">
             {modalMode === "guided"
               ? t("Set up Unified processing")
@@ -1824,9 +1817,6 @@
     max-height: calc(100vh - 2rem);
     overflow: auto;
     box-shadow: var(--shadow-md);
-  }
-  .modal .eyebrow {
-    margin-bottom: 0.2rem;
   }
   .modal-form {
     display: grid;

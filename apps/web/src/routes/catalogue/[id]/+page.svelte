@@ -2525,7 +2525,6 @@
     {#if processStatus}
       <section class="card process-status" role="status">
         <div>
-          <p class="eyebrow">{t("Last processing request")}</p>
           <h2>
             {processStatus.reused
               ? t("Existing run reused")
@@ -2554,7 +2553,6 @@
     {#if reclassificationStatus}
       <section class="card reclassification-status" role="status">
         <div>
-          <p class="eyebrow">{t("Correction candidate")}</p>
           <h2>{reclassificationStateTitle(reclassificationStatus.state)}</h2>
           <p class="muted small-copy">
             {reclassificationStateCopy(reclassificationStatus)}
@@ -2749,7 +2747,6 @@
       <section class="card lineage-action-panel">
         <div class="card-header">
           <div>
-            <p class="eyebrow">{t("Merge duplicates")}</p>
             <h2>{t("Keep this record, archive the duplicates")}</h2>
             <p class="muted small-copy">
               {t(
@@ -3851,7 +3848,6 @@
         <div class="process-dialog card">
           <div class="card-header">
             <div>
-              <p class="eyebrow">{t("Correction candidate")}</p>
               <h2 id="reclassification-dialog-title">
                 {t("Reclassify this record")}
               </h2>
@@ -3953,7 +3949,6 @@
         <div class="process-dialog card">
           <div class="card-header">
             <div>
-              <p class="eyebrow">{t("Background processing")}</p>
               <h2 id="process-dialog-title">{t("Process this capture")}</h2>
               <p class="muted small-copy">
                 {t(

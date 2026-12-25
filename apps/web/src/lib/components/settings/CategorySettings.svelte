@@ -440,7 +440,6 @@
     <div class="modal card category-editor">
       <header class="card-header">
         <div>
-          <p class="eyebrow">{t("Category governance")}</p>
           <h2 id="category-editor-title">
             {editing ? t("Edit Category") : t("Add Category")}
           </h2>

@@ -2079,21 +2079,6 @@
       <div class="modal card">
         <div class="card-header">
           <div>
-            <p class="eyebrow">
-              {modal === "provider"
-                ? t("Connection")
-                : modal === "credentials"
-                  ? t("Provider authentication")
-                  : modal === "budget"
-                    ? t("Provider guardrails")
-                    : modal === "discover"
-                      ? t("Provider catalogue")
-                      : modal === "activation"
-                        ? t("Activation preview")
-                        : modelMode === "successor"
-                          ? t("Successor endpoint revision")
-                          : t("New endpoint revision")}
-            </p>
             <h2 id="provider-modal-title">
               {modal === "provider"
                 ? t("Add a provider connection")
@@ -4029,9 +4014,6 @@
     max-height: calc(100vh - 2rem);
     overflow: auto;
     box-shadow: var(--shadow-md);
-  }
-  .modal .eyebrow {
-    margin-bottom: 0.2rem;
   }
   .modal-form {
     display: grid;
