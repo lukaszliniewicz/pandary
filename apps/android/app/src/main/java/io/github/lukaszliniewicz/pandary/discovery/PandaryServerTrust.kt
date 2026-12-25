@@ -582,7 +582,7 @@ object PandaryTlsClients {
 
     /**
      * Closing a TLS connection writes to it, and Android refuses that on the main thread,
-     * where pairing, sign-in and sign-out run.
+     * where signing in with a password runs.
      */
     private fun OkHttpClient.closeConnections() {
         dispatcher.executorService.execute { connectionPool.evictAll() }
