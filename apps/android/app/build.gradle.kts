@@ -43,6 +43,13 @@ android {
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.findByName("release")
+            // Leaves out what nothing uses, above all most of the Material icons.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // F-Droid builds the app again from the source and compares: nothing about the
             // checkout, and no encrypted list of dependencies, may go into the package.
             vcsInfo.include = false
