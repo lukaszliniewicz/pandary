@@ -912,7 +912,7 @@ wheels = [
 
 [[package]]
 name = "pandary-api"
-version = "0.2.0a1"
+version = "0.2.0a2"
 source = { editable = "services/api" }
 dependencies = [
     { name = "alembic" },
@@ -974,7 +974,7 @@ source = { editable = "packages/printer-catalog" }
 
 [[package]]
 name = "pandary-workspace"
-version = "0.2.0a1"
+version = "0.2.0a2"
 source = { virtual = "." }
 
 [package.dev-dependencies]

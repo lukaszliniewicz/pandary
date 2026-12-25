@@ -13,7 +13,7 @@
 name: pandary-compose
 
 x-api: &api
-  image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.1}
+  image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.2}
   restart: unless-stopped
   user: "0:0"
   cap_drop: [ALL]
@@ -76,7 +76,7 @@ services:
     stop_grace_period: 2m
 
   web:
-    image: ghcr.io/lukaszliniewicz/pandary-web:${PANDARY_VERSION:-0.2.0-alpha.1}
+    image: ghcr.io/lukaszliniewicz/pandary-web:${PANDARY_VERSION:-0.2.0-alpha.2}
     restart: unless-stopped
     ports:
       - "${PANDARY_BIND:-127.0.0.1:8080}:80"
@@ -91,7 +91,7 @@ services:
         condition: service_healthy
 
   postgres:
-    image: ghcr.io/lukaszliniewicz/pandary-postgres:${PANDARY_VERSION:-0.2.0-alpha.1}
+    image: ghcr.io/lukaszliniewicz/pandary-postgres:${PANDARY_VERSION:-0.2.0-alpha.2}
     restart: unless-stopped
     environment:
       POSTGRES_DB: pandary
@@ -128,7 +128,7 @@ services:
   # Both run once per start and then stop: the first creates the keys, the second updates the
   # database.
   secrets:
-    image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.1}
+    image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.2}
     user: "0:0"
     network_mode: none
     cap_drop: [ALL]
@@ -156,7 +156,7 @@ services:
   # Only backup.sh starts this, to copy files in and out. What it writes is the backup, with the
   # keys in it, and must not become a log.
   files:
-    image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.1}
+    image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.2}
     profiles: [backup]
     user: "0:0"
     network_mode: none

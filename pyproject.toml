@@ -1,6 +1,6 @@
 [project]
 name = "pandary-workspace"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Pandary Python workspace"
 requires-python = ">=3.14,<3.15"
 license = "MIT"

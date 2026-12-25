@@ -6,6 +6,18 @@ first. It starts with the first public release.
 Each version has the headings it needs from this list: Added, Changed, Fixed, Removed,
 Security, and **Before you upgrade** for anything an operator has to do.
 
+## 0.2.0-alpha.2
+
+### Fixed
+
+- The Android app signs in with a password and a pairing code to a server that uses its
+  own certificate. It stopped with "Something went wrong". Scanning the code from
+  **Account → Connect a phone** always worked.
+
+### Changed
+
+- The Android app is a download of 9 MB instead of 65.
+
 ## 0.2.0-alpha.1
 
 The first public release: the server with its web app, and the Android app.

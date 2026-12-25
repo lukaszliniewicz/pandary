@@ -25669,7 +25669,7 @@
   "info": {
     "summary": "A directory for physical things.",
     "title": "Pandary API",
-    "version": "0.2.0-alpha.1"
+    "version": "0.2.0-alpha.2"
   },
   "openapi": "3.1.0",
   "paths": {
