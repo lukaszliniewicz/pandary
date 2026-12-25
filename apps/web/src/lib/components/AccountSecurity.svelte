@@ -531,7 +531,6 @@
     <div class="card pairing-grant-dialog">
       <div class="pairing-grant-heading">
         <div>
-          <p class="eyebrow">{t("One-use phone sign-in")}</p>
           <h2 id="pairing-grant-title">{t("Scan this QR on the phone")}</h2>
         </div>
         <button

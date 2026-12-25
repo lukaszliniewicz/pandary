@@ -249,7 +249,6 @@
 >
   <div class="card-header">
     <div>
-      <p class="eyebrow">{t("Virtual grouping")}</p>
       <h2 id="collection-editor-heading">{t("Collections")}</h2>
       <p class="muted small-copy">
         {t(
@@ -396,9 +395,6 @@
   }
   .collection-editor .card-header {
     align-items: flex-start;
-  }
-  .collection-editor .eyebrow {
-    margin-bottom: 0.2rem;
   }
   .collection-editor h2 {
     margin: 0;

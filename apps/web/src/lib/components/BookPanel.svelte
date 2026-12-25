@@ -393,7 +393,6 @@
   <section class="card edition-card">
     <div class="card-header">
       <div>
-        <p class="eyebrow">{t("Bound edition")}</p>
         <h2>{edition.title || edition.work_title || t("Untitled book")}</h2>
         <p class="muted small-copy">
           {t(

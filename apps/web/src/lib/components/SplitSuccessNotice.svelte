@@ -25,7 +25,6 @@
 >
   <CheckCircle2 aria-hidden="true" size={20} />
   <div class="copy">
-    <p class="eyebrow">{t("Split complete")}</p>
     <h2>
       {t(
         "Created {resultCount, plural, one {# catalogue record} other {# catalogue records}}",
@@ -80,10 +79,6 @@
   .copy {
     min-width: 0;
     color: var(--ink);
-  }
-  .eyebrow {
-    margin: 0;
-    color: var(--positive);
   }
   h2 {
     margin: 0.15rem 0;

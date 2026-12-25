@@ -1200,7 +1200,6 @@
       {#if modal === "profile"}
         <div class="card-header">
           <div>
-            <p class="eyebrow">{t("Shared printer profile")}</p>
             <h2 id="printer-modal-title">
               {editingProfileId ? t("Configure printer") : t("Add printer")}
             </h2>
@@ -1455,7 +1454,6 @@
       {:else}
         <div class="card-header">
           <div>
-            <p class="eyebrow">{t("Immutable revision")}</p>
             <h2 id="printer-modal-title">{t("Label content")}</h2>
           </div>
           <button

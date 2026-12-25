@@ -36,7 +36,6 @@
     correctionActionId: string;
     correctionErrors: Readonly<Record<string, string>>;
     correctionTitle: (candidate: NodeReclassificationView) => string;
-    correctionKind: (candidate: NodeReclassificationView) => string;
     correctionMediaUrl: (
       candidate: NodeReclassificationView,
       media: NodeReclassificationView["evidence_media"][number],
@@ -60,7 +59,6 @@
     correctionActionId,
     correctionErrors,
     correctionTitle,
-    correctionKind,
     correctionMediaUrl,
     correctionStateCopy,
     openReviewLightbox,
@@ -71,7 +69,6 @@
 <article class="card correction-card" data-correction-state={candidate.state}>
   <header class="correction-heading">
     <div>
-      <p class="eyebrow">{correctionKind(candidate)}</p>
       <h2>{correctionTitle(candidate)}</h2>
       <p class="muted small-copy">
         {t("Requested {requestedAt}", {
@@ -317,7 +314,6 @@
   .correction-heading > div {
     min-width: 0;
   }
-  .correction-heading .eyebrow,
   .correction-heading h2,
   .correction-heading .small-copy {
     margin-left: 0;

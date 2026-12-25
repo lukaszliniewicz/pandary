@@ -230,7 +230,6 @@
         <PackageOpen size={30} />
       </div>
       <div>
-        <p class="eyebrow">{t("Ready when you are")}</p>
         <h2>{t("Your catalogue is empty")}</h2>
         <p class="muted">
           {t(

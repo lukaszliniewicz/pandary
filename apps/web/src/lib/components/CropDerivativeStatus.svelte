@@ -29,7 +29,6 @@
   aria-busy={refreshing}
 >
   <div class="copy">
-    <p class="eyebrow">{copy.label}</p>
     <h2>{copy.title}</h2>
     <p>{copy.detail}</p>
     {#if showActivityLink}
@@ -64,14 +63,11 @@
   .copy {
     min-width: 0;
   }
-  .eyebrow {
-    margin: 0;
-  }
   h2 {
     margin: 0.15rem 0;
     font-size: 0.92rem;
   }
-  p:not(.eyebrow) {
+  p {
     margin: 0.3rem 0 0;
     color: var(--muted);
     font-size: 0.75rem;

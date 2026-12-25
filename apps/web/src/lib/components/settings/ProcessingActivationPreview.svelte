@@ -56,7 +56,6 @@
     <div class="modal card">
       <div class="card-header">
         <div>
-          <p class="eyebrow">{t("Activation preview")}</p>
           <h2 id="processing-activation-title">
             {t("Activate processing revision")}
           </h2>
@@ -177,9 +176,6 @@
     max-height: calc(100vh - 2rem);
     overflow: auto;
     box-shadow: var(--shadow-md);
-  }
-  .modal .eyebrow {
-    margin-bottom: 0.2rem;
   }
   .activation-preview {
     display: grid;

@@ -529,7 +529,6 @@
 <section class="split-editor" aria-label={t("Split into items")}>
   <header>
     <div>
-      <p class="eyebrow">{t("Split into items")}</p>
       <h2>
         {proposalId
           ? t("Review suggested items")

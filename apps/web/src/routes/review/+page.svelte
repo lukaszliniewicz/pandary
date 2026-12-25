@@ -926,12 +926,6 @@
     return t("Correction candidate");
   }
 
-  function correctionKind(candidate: NodeReclassificationView): string {
-    if (candidate.node_kind?.trim())
-      return kindName(sentenceCase(candidate.node_kind));
-    return t("catalogue record");
-  }
-
   function correctionMediaUrl(
     _candidate: NodeReclassificationView,
     media: NodeReclassificationView["evidence_media"][number],
@@ -5901,7 +5895,6 @@
             {correctionActionId}
             {correctionErrors}
             {correctionTitle}
-            {correctionKind}
             {correctionMediaUrl}
             {correctionStateCopy}
             {openReviewLightbox}
@@ -6370,7 +6363,7 @@
   .focus-slide-heading h2:focus {
     outline: none;
   }
-  .focus-slide-heading > div > p:not(.eyebrow) {
+  .focus-slide-heading > div > p {
     margin: 0.28rem 0 0;
     color: var(--muted);
     font-size: 0.74rem;

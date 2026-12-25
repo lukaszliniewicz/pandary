@@ -56,6 +56,10 @@ for (const width of [1280, 390]) {
     ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath(`login-${width}.png`) });
     await page.getByRole("link", { name: "Forgot your password?" }).click();
+    // The sign-in page has an Email field as well.
+    await expect(
+      page.getByRole("heading", { name: "Reset your password" }),
+    ).toBeVisible();
     await page.getByLabel("Email").fill("ann@example.test");
     await page.screenshot({ path: testInfo.outputPath(`ask-${width}.png`) });
     await noViolations(page);

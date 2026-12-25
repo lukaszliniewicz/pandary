@@ -33,7 +33,6 @@
 <section class="card preview-card">
   <div class="card-header">
     <div>
-      <p class="eyebrow">{t("Deterministic preview")}</p>
       <h2>
         {media
           ? "name" in media

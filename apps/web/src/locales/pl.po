@@ -357,10 +357,6 @@ msgid "Create a separate, one-use QR that grants this workspace account to an An
 msgstr "Utwórz osobny, jednorazowy kod QR, który przez 90 sekund pozwala zalogować telefon z Androidem na to konto w przestrzeni."
 
 #: src/lib/components/AccountSecurity.svelte
-msgid "One-use phone sign-in"
-msgstr "Jednorazowe logowanie na telefonie"
-
-#: src/lib/components/AccountSecurity.svelte
 msgid "Scan this QR on the phone"
 msgstr "Zeskanuj ten kod QR telefonem"
 
@@ -678,7 +674,6 @@ msgstr "Sprawdź ponownie"
 
 #: src/lib/components/AuthScreen.svelte
 #: src/lib/components/PasswordReset.svelte
-#: src/routes/help/+page.svelte
 msgid "Connection and server help"
 msgstr "Pomoc: połączenie i serwer"
 
@@ -895,10 +890,6 @@ msgstr "Nie udało się zaktualizować danych książki"
 #: src/lib/components/BookPanel.svelte
 msgid "Loading edition metadata…"
 msgstr "Wczytywanie danych wydania…"
-
-#: src/lib/components/BookPanel.svelte
-msgid "Bound edition"
-msgstr "Przypisane wydanie"
 
 #: src/lib/components/BookPanel.svelte
 msgid "Untitled book"
@@ -1189,10 +1180,6 @@ msgstr "{reason}. Nie udało się odświeżyć zmienionego wpisu: {detail}"
 #: src/lib/components/CollectionMembershipEditor.svelte
 msgid "{reason}. Could not refresh the changed record: unknown error."
 msgstr "{reason}. Nie udało się odświeżyć zmienionego wpisu: nieznany błąd."
-
-#: src/lib/components/CollectionMembershipEditor.svelte
-msgid "Virtual grouping"
-msgstr "Wirtualne grupowanie"
 
 #: src/lib/components/CollectionMembershipEditor.svelte
 #: src/lib/recordsImport.ts
@@ -2151,10 +2138,6 @@ msgid "The session could not be closed."
 msgstr "Nie udało się zamknąć sesji."
 
 #: src/lib/components/PasswordChangeScreen.svelte
-msgid "Account protection"
-msgstr "Ochrona konta"
-
-#: src/lib/components/PasswordChangeScreen.svelte
 msgid "Choose your own password."
 msgstr "Wybierz własne hasło."
 
@@ -3073,10 +3056,6 @@ msgid "Split completed"
 msgstr "Zakończono podział"
 
 #: src/lib/components/SplitSuccessNotice.svelte
-msgid "Split complete"
-msgstr "Podział zakończony"
-
-#: src/lib/components/SplitSuccessNotice.svelte
 msgid "Created {resultCount, plural, one {# catalogue record} other {# catalogue records}}"
 msgstr "{resultCount, plural, one {Utworzono # wpis w katalogu} few {Utworzono # wpisy w katalogu} many {Utworzono # wpisów w katalogu} other {Utworzono # wpisu w katalogu}}"
 
@@ -3934,22 +3913,6 @@ msgstr "Termin zwrotu, jeśli ustalony"
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "Lend"
 msgstr "Pożycz"
-
-#: src/lib/components/catalogue/LineageHistory.svelte
-msgid "split event"
-msgstr "podział"
-
-#: src/lib/components/catalogue/LineageHistory.svelte
-msgid "crop event"
-msgstr "kadrowanie"
-
-#: src/lib/components/catalogue/LineageHistory.svelte
-msgid "merge event"
-msgstr "połączenie"
-
-#: src/lib/components/catalogue/LineageHistory.svelte
-msgid "{eventType} event"
-msgstr "zdarzenie: {eventType}"
 
 #: src/lib/components/catalogue/LineageHistory.svelte
 msgid "quantity {quantity}"
@@ -5085,10 +5048,6 @@ msgid "cancelled"
 msgstr "anulowane"
 
 #: src/lib/components/review/DeferredCaptureCard.svelte
-msgid "Captured {kind}"
-msgstr "Ujęcie: {kind}"
-
-#: src/lib/components/review/DeferredCaptureCard.svelte
 #: src/routes/review/+page.svelte
 msgid "Captured {capturedAt}"
 msgstr "Dodano {capturedAt}"
@@ -5770,10 +5729,6 @@ msgid "Restore this revision"
 msgstr "Przywróć tę wersję"
 
 #: src/lib/components/settings/AttributeSettings.svelte
-msgid "Property definition"
-msgstr "Definicja właściwości"
-
-#: src/lib/components/settings/AttributeSettings.svelte
 msgid "Create successor to r{revision}"
 msgstr "Utwórz nową wersję na podstawie r{revision}"
 
@@ -6030,10 +5985,6 @@ msgid "Could not confirm the import. It may already have succeeded; try again to
 msgstr "Nie udało się potwierdzić importu. Mógł się już udać; spróbuj ponownie, aby sprawdzić wynik."
 
 #: src/lib/components/settings/CategoryPackSettings.svelte
-msgid "Curated vocabulary"
-msgstr "Wyselekcjonowane słownictwo"
-
-#: src/lib/components/settings/CategoryPackSettings.svelte
 msgid "Category packs"
 msgstr "Zestawy kategorii"
 
@@ -6080,10 +6031,6 @@ msgstr "Zaktualizuj"
 #: src/lib/components/settings/CategoryPackSettings.svelte
 msgid "Remove {name} Category pack"
 msgstr "Usuń zestaw kategorii {name}"
-
-#: src/lib/components/settings/CategoryPackSettings.svelte
-msgid "Authoritative preview"
-msgstr "Wiążący podgląd"
 
 #: src/lib/components/settings/CategoryPackSettings.svelte
 msgid "Category pack"
@@ -6279,10 +6226,6 @@ msgstr "zarchiwizowane"
 #: src/routes/catalogue/deleted/+page.svelte
 msgid "Restore"
 msgstr "Przywróć"
-
-#: src/lib/components/settings/CategorySettings.svelte
-msgid "Category governance"
-msgstr "Zarządzanie kategoriami"
 
 #: src/lib/components/settings/CategorySettings.svelte
 msgid "Edit Category"
@@ -6693,10 +6636,6 @@ msgstr "Podobne zdjęcie"
 #: src/lib/components/settings/EmbeddingSettings.svelte
 msgid "Shared image or multimodal vector space"
 msgstr "Wspólna przestrzeń wektorowa dla obrazów lub multimodalna"
-
-#: src/lib/components/settings/EmbeddingSettings.svelte
-msgid "Versioned projection"
-msgstr "Wersjonowana projekcja"
 
 #: src/lib/components/settings/EmbeddingSettings.svelte
 msgid "Add a catalogue embedding model"
@@ -7169,10 +7108,6 @@ msgstr "Potwierdzenie wycofuje obecnie aktywny endpoint tego aliasu, ale nie prz
 #: src/lib/components/settings/ProcessingActivationPreview.svelte
 msgid "Confirm activation"
 msgstr "Potwierdź aktywację"
-
-#: src/lib/components/settings/PrinterLabelPreview.svelte
-msgid "Deterministic preview"
-msgstr "Deterministyczny podgląd"
 
 #: src/lib/components/settings/PrinterLabelPreview.svelte
 msgid "No stock selected"
@@ -7652,10 +7587,6 @@ msgid "{count, plural, one {# byte} other {# bytes}}"
 msgstr "{count, plural, one {# bajt} few {# bajty} many {# bajtów} other {# bajta}}"
 
 #: src/lib/components/settings/PrinterSettings.svelte
-msgid "Shared printer profile"
-msgstr "Wspólny profil drukarki"
-
-#: src/lib/components/settings/PrinterSettings.svelte
 msgid "Configure printer"
 msgstr "Skonfiguruj drukarkę"
 
@@ -7788,10 +7719,6 @@ msgid "Save stock"
 msgstr "Zapisz nośnik"
 
 #: src/lib/components/settings/PrinterSettings.svelte
-msgid "Immutable revision"
-msgstr "Niezmienna wersja"
-
-#: src/lib/components/settings/PrinterSettings.svelte
 msgid "Template name"
 msgstr "Nazwa szablonu"
 
@@ -7898,11 +7825,6 @@ msgstr "etapowy"
 #: src/lib/components/settings/ProcessingSettings.svelte
 msgid "adaptive"
 msgstr "adaptacyjny"
-
-#: src/lib/components/settings/ProcessingActivationPreview.svelte
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "Activation preview"
-msgstr "Podgląd aktywacji"
 
 #: src/lib/components/settings/ProcessingActivationPreview.svelte
 msgid "Activate processing revision"
@@ -8275,14 +8197,6 @@ msgstr "Przywróć jako nową wersję"
 #: src/lib/components/settings/ProcessingSettings.svelte
 msgid "Role revision"
 msgstr "Wersja roli"
-
-#: src/lib/components/settings/ProcessingSettings.svelte
-msgid "Guided setup"
-msgstr "Konfiguracja krok po kroku"
-
-#: src/lib/components/settings/ProcessingSettings.svelte
-msgid "Successor workflow revision"
-msgstr "Nowa wersja przepływu"
 
 #: src/lib/components/settings/ProcessingSettings.svelte
 msgid "Set up Unified processing"
@@ -8965,30 +8879,6 @@ msgstr "Kontrakt możliwości"
 #: src/lib/components/settings/ProviderSettings.svelte
 msgid "Pandary composes work from declared input, output, reasoning, tool, and embedding capabilities. Model names never appear in task contracts."
 msgstr "Pandary składa zadania na podstawie zadeklarowanych możliwości: wejścia, wyjścia, rozumowania, narzędzi i embeddingów. Nazwy modeli nigdy nie pojawiają się w kontraktach zadań."
-
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "Connection"
-msgstr "Połączenie"
-
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "Provider authentication"
-msgstr "Uwierzytelnianie u dostawcy"
-
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "Provider guardrails"
-msgstr "Limity ochronne dostawcy"
-
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "Provider catalogue"
-msgstr "Katalog dostawcy"
-
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "Successor endpoint revision"
-msgstr "Nowa wersja endpointu"
-
-#: src/lib/components/settings/ProviderSettings.svelte
-msgid "New endpoint revision"
-msgstr "Nowa wersja endpointu"
 
 #: src/lib/components/settings/ProviderSettings.svelte
 msgid "Add a provider connection"
@@ -10607,14 +10497,6 @@ msgstr "Bramka narzędzi należąca do aplikacji"
 #: src/lib/components/settings/ToolSettings.svelte
 msgid "URLs, budgets, result sizes, privacy class, and source evidence are checked before any model sees external content. Retrieved pages are untrusted evidence, never instructions."
 msgstr "Zanim jakikolwiek model zobaczy zewnętrzne treści, sprawdzane są adresy URL, budżety, rozmiary wyników, klasa prywatności i pochodzenie materiałów. Pobrane strony to niezaufane materiały, nigdy instrukcje."
-
-#: src/lib/components/settings/ToolSettings.svelte
-msgid "External source"
-msgstr "Zewnętrzne źródło"
-
-#: src/lib/components/settings/ToolSettings.svelte
-msgid "Tool budget"
-msgstr "Budżet narzędzi"
 
 #: src/lib/components/settings/ToolSettings.svelte
 msgid "Configure a research connection"
@@ -13063,10 +12945,6 @@ msgid "Opening your catalogue…"
 msgstr "Otwieranie katalogu…"
 
 #: src/routes/+page.svelte
-msgid "Ready when you are"
-msgstr "Możesz zaczynać, kiedy chcesz"
-
-#: src/routes/+page.svelte
 msgid "Your catalogue is empty"
 msgstr "Katalog jest pusty"
 
@@ -15027,10 +14905,6 @@ msgid "This captured record has no original capture to send for processing."
 msgstr "Ten dodany wpis nie ma oryginalnego ujęcia do wysłania do przetworzenia."
 
 #: src/routes/catalogue/[id]/+page.svelte
-msgid "Last processing request"
-msgstr "Ostatnie żądanie przetwarzania"
-
-#: src/routes/catalogue/[id]/+page.svelte
 msgid "Existing run reused"
 msgstr "Użyto istniejącego przebiegu"
 
@@ -15049,11 +14923,6 @@ msgstr "Oryginalne zdjęcie i notatka pozostają bez zmian, gdy Pandary przygoto
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "Open Review"
 msgstr "Otwórz stronę Do sprawdzenia"
-
-#: src/routes/catalogue/[id]/+page.svelte
-#: src/routes/review/+page.svelte
-msgid "Correction candidate"
-msgstr "Propozycja poprawki"
 
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "Review correction"
@@ -15106,10 +14975,6 @@ msgstr "Dodaj tagi"
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "repair, workshop, metric"
 msgstr "naprawa, warsztat, metryczne"
-
-#: src/routes/catalogue/[id]/+page.svelte
-msgid "Merge duplicates"
-msgstr "Połącz duplikaty"
 
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "Keep this record, archive the duplicates"
@@ -15383,6 +15248,10 @@ msgid "Split {count, plural, one {# unit} other {# units}}"
 msgstr "Podziel {count, plural, one {# sztukę} few {# sztuki} many {# sztuk} other {# sztuki}}"
 
 #: src/routes/catalogue/[id]/+page.svelte
+msgid "Merge duplicates"
+msgstr "Połącz duplikaty"
+
+#: src/routes/catalogue/[id]/+page.svelte
 msgid "Say what else it is made of, or what it is a part of."
 msgstr "Określ, z czego jeszcze się składa albo czego jest częścią."
 
@@ -15573,10 +15442,6 @@ msgstr "To wskazówka dla propozycji poprawki, nie zmienia oryginalnego ujęcia.
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "Prepare correction"
 msgstr "Przygotuj poprawkę"
-
-#: src/routes/catalogue/[id]/+page.svelte
-msgid "Background processing"
-msgstr "Przetwarzanie w tle"
 
 #: src/routes/catalogue/[id]/+page.svelte
 msgid "Process this capture"
@@ -15882,10 +15747,6 @@ msgid "Start with the short phone pairing guide below. Open any other section wh
 msgstr "Zacznij od krótkiej instrukcji parowania telefonu poniżej. Pozostałe sekcje otwórz, gdy potrzebujesz szczegółów o certyfikatach, sieciach prywatnych lub domenie publicznej."
 
 #: src/routes/help/+page.svelte
-msgid "Getting started"
-msgstr "Pierwsze kroki"
-
-#: src/routes/help/+page.svelte
 msgid "Pair Android with this exact server."
 msgstr "Sparuj Androida właśnie z tym serwerem."
 
@@ -15938,10 +15799,6 @@ msgid "Loading the local Android pairing QR/URI…"
 msgstr "Wczytywanie lokalnego kodu QR i URI do parowania z Androidem…"
 
 #: src/routes/help/+page.svelte
-msgid "Default private setup"
-msgstr "Domyślna konfiguracja prywatna"
-
-#: src/routes/help/+page.svelte
 msgid "Local HTTPS without public DNS"
 msgstr "Lokalny HTTPS bez publicznego DNS"
 
@@ -15956,10 +15813,6 @@ msgstr "Serwer w domu ma zwykle adres <code>https://pandary.local</code>. Ma wł
 #: src/routes/help/+page.svelte
 msgid "Discovery is a convenience, not proof that a server is yours. Guest Wi-Fi, VLANs, VPNs, client isolation, and some routers can block multicast or <code>.local</code> name resolution. Use the exact origin from the installer or pairing record when discovery is absent."
 msgstr "Wykrywanie to udogodnienie, a nie dowód, że serwer jest twój. Sieci Wi-Fi dla gości, VLAN-y, VPN-y, izolacja klientów i niektóre routery mogą blokować multicast lub rozpoznawanie nazw <code>.local</code>. Gdy wykrywanie nie działa, użyj dokładnego adresu z instalatora lub z danych parowania."
-
-#: src/routes/help/+page.svelte
-msgid "Browser trust, once"
-msgstr "Zaufanie przeglądarki, jednorazowo"
 
 #: src/routes/help/+page.svelte
 msgid "Enroll the local CA deliberately"
@@ -15986,10 +15839,6 @@ msgid "Before enrollment, compare its SHA-256 fingerprint with the installer out
 msgstr "Przed dodaniem porównaj jego odcisk SHA-256 z tym, co wypisał instalator, lub z plikiem <code>/etc/pandary/pairing.json</code>. To po CA klient rozpoznaje ten serwer, więc upewnij się, że porównujesz z wiarygodnym źródłem. Nie przyjmuj certyfikatu tylko dlatego, że przyszedł z sieci LAN."
 
 #: src/routes/help/+page.svelte
-msgid "Android pairing details"
-msgstr "Szczegóły parowania z Androidem"
-
-#: src/routes/help/+page.svelte
 msgid "Bind the app to this exact server"
 msgstr "Powiąż aplikację właśnie z tym serwerem"
 
@@ -16000,10 +15849,6 @@ msgstr "Przed zalogowaniem zweryfikuj tożsamość parowania."
 #: src/routes/help/+page.svelte
 msgid "The installer creates a non-secret pairing URI/file at <code>/etc/pandary/pandary-pairing.txt</code>. In Android, paste the URI or choose <strong>Import pairing file</strong>, inspect the displayed CA fingerprint, and confirm it only after comparing it with the installer or <code>pairing.json</code>."
 msgstr "Instalator tworzy niepoufny URI/plik parowania w <code>/etc/pandary/pandary-pairing.txt</code>. W Androidzie wklej URI albo wybierz <strong>Importuj plik parowania</strong>, sprawdź wyświetlony odcisk CA i potwierdź go dopiero po porównaniu z instalatorem lub plikiem <code>pairing.json</code>."
-
-#: src/routes/help/+page.svelte
-msgid "Optional public address"
-msgstr "Opcjonalny adres publiczny"
 
 #: src/routes/help/+page.svelte
 msgid "Use a domain when you need Internet access"
@@ -16020,10 +15865,6 @@ msgstr "Przed instalacją skieruj DNS na serwer i udostępnij porty 80 i 443. Na
 #: src/routes/help/+page.svelte
 msgid "Public TLS uses ordinary platform HTTPS trust, so it does not create a private-CA pairing file. Enter or discover the verified HTTPS origin normally."
 msgstr "Publiczny TLS korzysta ze zwykłego zaufania HTTPS w systemie, więc nie tworzy pliku parowania z prywatnym CA. Wpisz lub wykryj zweryfikowany adres HTTPS w zwykły sposób."
-
-#: src/routes/help/+page.svelte
-msgid "Recovery and changes"
-msgstr "Odzyskiwanie i zmiany"
 
 #: src/routes/help/+page.svelte
 msgid "Keep the server identity with its backup"
@@ -16359,10 +16200,6 @@ msgid "Archive {name}"
 msgstr "Zarchiwizuj „{name}”"
 
 #: src/routes/places/+page.svelte
-msgid "Virtual collection"
-msgstr "Wirtualna kolekcja"
-
-#: src/routes/places/+page.svelte
 msgid "Rename collection"
 msgstr "Zmień nazwę kolekcji"
 
@@ -16377,10 +16214,6 @@ msgstr "Kolekcje są wirtualne. Zapisanie kolekcji nigdy nie zmienia pokoju, pó
 #: src/routes/places/+page.svelte
 msgid "Save name"
 msgstr "Zapisz nazwę"
-
-#: src/routes/places/+page.svelte
-msgid "New location"
-msgstr "Nowe miejsce"
 
 #: src/routes/places/+page.svelte
 msgid "Add something you can put things in"
@@ -16408,10 +16241,6 @@ msgid "Create place"
 msgstr "Utwórz miejsce"
 
 #: src/routes/places/+page.svelte
-msgid "Workspace vocabulary"
-msgstr "Słownik przestrzeni"
-
-#: src/routes/places/+page.svelte
 msgid "Types describe a record; they never impose a rigid hierarchy. Existing records keep their type if a custom type is archived."
 msgstr "Rodzaje opisują wpis i nigdy nie narzucają sztywnej hierarchii. Istniejące wpisy zachowują swój rodzaj, nawet jeśli własny rodzaj zostanie zarchiwizowany."
 
@@ -16430,14 +16259,6 @@ msgstr "Przywróć ten rodzaj dla nowych wpisów"
 #: src/routes/places/+page.svelte
 msgid "Archive this type; existing records keep it"
 msgstr "Zarchiwizuj ten rodzaj (istniejące wpisy go zachowają)"
-
-#: src/routes/places/+page.svelte
-msgid "Edit place type"
-msgstr "Edytuj rodzaj miejsca"
-
-#: src/routes/places/+page.svelte
-msgid "New place type"
-msgstr "Nowy rodzaj miejsca"
 
 #: src/routes/places/+page.svelte
 msgid "Describe a useful shape"
@@ -16532,8 +16353,8 @@ msgid "Could not load more review suggestions"
 msgstr "Nie udało się wczytać więcej propozycji do sprawdzenia"
 
 #: src/routes/review/+page.svelte
-msgid "catalogue record"
-msgstr "wpis w katalogu"
+msgid "Correction candidate"
+msgstr "Propozycja poprawki"
 
 #: src/routes/review/+page.svelte
 msgid "Could not load more correction candidates"

@@ -84,7 +84,6 @@
   >
 
   <header class="help-hero">
-    <p class="eyebrow">{t("Connection and server help")}</p>
     <h1 id="help-title">{t("Connect Pandary safely.")}</h1>
     <p>
       {t(
@@ -98,7 +97,6 @@
       <summary>
         <span class="card-icon"><Smartphone size={22} /></span>
         <span class="summary-copy">
-          <span class="eyebrow">{t("Getting started")}</span>
           <strong>{t("Connect a phone")}</strong>
           <small>{t("Pair Android with this exact server.")}</small>
         </span>
@@ -191,7 +189,6 @@
       <summary>
         <span class="card-icon"><ShieldCheck size={22} /></span>
         <span class="summary-copy">
-          <span class="eyebrow">{t("Default private setup")}</span>
           <strong>{t("Local HTTPS without public DNS")}</strong>
           <small>{t("Use a private server on your local network.")}</small>
         </span>
@@ -218,7 +215,6 @@
       <summary>
         <span class="card-icon"><Download size={22} /></span>
         <span class="summary-copy">
-          <span class="eyebrow">{t("Browser trust, once")}</span>
           <strong>{t("Enroll the local CA deliberately")}</strong>
           <small>{t("Trust the private certificate on each browser.")}</small>
         </span>
@@ -253,7 +249,6 @@
       <summary>
         <span class="card-icon"><Smartphone size={22} /></span>
         <span class="summary-copy">
-          <span class="eyebrow">{t("Android pairing details")}</span>
           <strong>{t("Bind the app to this exact server")}</strong>
           <small>{t("Verify the pairing identity before signing in.")}</small>
         </span>
@@ -278,7 +273,6 @@
       <summary>
         <span class="card-icon"><Globe2 size={22} /></span>
         <span class="summary-copy">
-          <span class="eyebrow">{t("Optional public address")}</span>
           <strong>{t("Use a domain when you need Internet access")}</strong>
           <small>{t("Choose public TLS explicitly for remote access.")}</small>
         </span>
@@ -308,7 +302,6 @@
       <summary>
         <span class="card-icon"><WifiOff size={22} /></span>
         <span class="summary-copy">
-          <span class="eyebrow">{t("Recovery and changes")}</span>
           <strong>{t("Keep the server identity with its backup")}</strong>
           <small
             >{t("What to check when a phone or browser cannot connect.")}</small

@@ -51,7 +51,6 @@
 <main class="password-canvas">
   <form class="password-card card" onsubmit={submit}>
     <span class="password-icon"><KeyRound size={22} /></span>
-    <p class="eyebrow">{t("Account protection")}</p>
     <h1>{t("Choose your own password.")}</h1>
     <p class="muted">
       {t(
