@@ -1,0 +1,19 @@
+{
+	servers {
+		# The host's web server terminates HTTPS and sends the client address in
+		# X-Forwarded-For. This listener is bound to loopback, so the only peers
+		# are that server and Docker's gateway in front of it.
+		trusted_proxies static private_ranges
+	}
+}
+
+http://{{SITE_ADDRESS}} {
+	encode zstd gzip
+	reverse_proxy web:80
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}

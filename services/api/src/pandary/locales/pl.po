@@ -1,0 +1,2655 @@
+#
+msgid ""
+msgstr ""
+"Language: pl\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: administration/passwords.py
+msgid "A hidden password prompt is unavailable; use --password-stdin"
+msgstr "Nie można wyświetlić ukrytego monitu o hasło; użyj --password-stdin"
+
+#: administration/passwords.py
+msgid "A terminal is required for the hidden prompt; use --password-stdin"
+msgstr "Ukryty monit wymaga terminala; użyj --password-stdin"
+
+#: administration/passwords.py
+msgid "Passwords do not match"
+msgstr "Hasła nie są takie same"
+
+#: administration/passwords.py
+msgid "Provide exactly one password line on stdin"
+msgstr "Podaj na stdin dokładnie jeden wiersz z hasłem"
+
+#: administration/workspaces.py api/identity.py identity/members.py identity/ownership.py
+msgid "Member not found"
+msgstr "Nie znaleziono członka"
+
+#: ai/provider_probe.py
+msgid "Gemini Embedding 2 requires a Vertex location"
+msgstr "Gemini Embedding 2 wymaga lokalizacji Vertex"
+
+#: ai/provider_probe.py
+msgid "Google OAuth did not return an access token"
+msgstr "Google OAuth nie zwrócił tokenu dostępu"
+
+#: ai/provider_probe.py
+msgid "The Vertex service account credential is incomplete"
+msgstr "Dane uwierzytelniające konta usługi Vertex są niepełne"
+
+#: ai/provider_probe.py
+msgid "The selected authentication strategy needs a token"
+msgstr "Wybrana metoda uwierzytelniania wymaga tokenu"
+
+#: ai/provider_probe.py
+msgid "The service account private key is invalid"
+msgstr "Klucz prywatny konta usługi jest nieprawidłowy"
+
+#: ai/provider_probe.py
+msgid "The service account private key must use RSA"
+msgstr "Klucz prywatny konta usługi musi być kluczem RSA"
+
+#: ai/provider_probe.py
+msgid "Vertex needs an access_token or a service_account credential object"
+msgstr "Vertex wymaga access_token albo obiektu z danymi uwierzytelniającymi service_account"
+
+#: ai/provider_probe.py
+msgid "Vertex requires a project"
+msgstr "Vertex wymaga projektu"
+
+#: ai/provider_probe.py
+msgid "Vertex requires project and location"
+msgstr "Vertex wymaga projektu i lokalizacji"
+
+#: api/account_confirmation.py
+msgid "App passwords cannot manage a second factor."
+msgstr "Hasłem aplikacji nie można zarządzać drugim składnikiem logowania."
+
+#: api/account_confirmation.py
+msgid "Enter a code from your authenticator app or a recovery code."
+msgstr "Wpisz kod z aplikacji uwierzytelniającej albo kod odzyskiwania."
+
+#: api/account_confirmation.py api/auth.py
+msgid "Invalid password"
+msgstr "Nieprawidłowe hasło"
+
+#: api/account_confirmation.py api/auth.py
+msgid "The code is not valid."
+msgstr "Ten kod jest nieprawidłowy."
+
+#: api/account_confirmation.py
+msgid "Too many wrong codes. Try again later, or use a recovery code."
+msgstr "Zbyt wiele błędnych kodów. Spróbuj ponownie później albo użyj kodu odzyskiwania."
+
+#: api/account_confirmation.py api/auth.py
+msgid "Too many wrong passwords. Try again later."
+msgstr "Zbyt wiele błędnych haseł. Spróbuj ponownie później."
+
+#: api/activity.py
+msgid "Invalid activity cursor"
+msgstr "Nieprawidłowy kursor aktywności"
+
+#: api/activity.py
+msgid "before and cursor cannot be combined"
+msgstr "Nie można łączyć before i cursor"
+
+#: api/auth.py
+msgid "A mobile login requires device identity"
+msgstr "Logowanie na telefonie wymaga tożsamości urządzenia"
+
+#: api/auth.py
+msgid "Bootstrap authorization failed"
+msgstr "Nie udało się autoryzować pierwszej konfiguracji"
+
+#: api/auth.py
+msgid "Bootstrap capability is no longer available"
+msgstr "Pierwsza konfiguracja nie jest już dostępna"
+
+#: api/auth.py
+msgid "Bootstrap capability unavailable"
+msgstr "Pierwsza konfiguracja jest niedostępna"
+
+#: api/auth.py api/print_jobs.py dependencies.py
+msgid "Device revoked"
+msgstr "Odebrano dostęp urządzeniu"
+
+#: api/auth.py
+msgid "Device unavailable"
+msgstr "Urządzenie niedostępne"
+
+#: api/auth.py
+msgid "Invalid credentials"
+msgstr "Nieprawidłowe dane logowania"
+
+#: api/auth.py
+msgid "Invalid membership"
+msgstr "Nieprawidłowe członkostwo"
+
+#: api/auth.py
+msgid "Invalid refresh token"
+msgstr "Nieprawidłowy token odświeżania"
+
+#: api/auth.py dependencies.py identity/sessions.py
+msgid "Invalid session"
+msgstr "Nieprawidłowa sesja"
+
+#: api/auth.py
+msgid "Pairing grant issuer required"
+msgstr "Wymagana sesja, która wydała uprawnienie do parowania"
+
+#: api/auth.py
+msgid "Pairing grant not found"
+msgstr "Nie znaleziono uprawnienia do parowania"
+
+#: api/auth.py
+msgid "Pairing grant unavailable"
+msgstr "Uprawnienie do parowania jest niedostępne"
+
+#: api/auth.py
+msgid "Pairing unavailable"
+msgstr "Parowanie niedostępne"
+
+#: api/auth.py
+msgid "Pandary cannot check this sign-in right now. Try again shortly."
+msgstr "Pandary nie może teraz sprawdzić tego logowania. Spróbuj ponownie za chwilę."
+
+#: api/auth.py
+msgid "Pandary is already set up"
+msgstr "Aplikacja Pandary jest już skonfigurowana"
+
+#: api/auth.py
+msgid "Refresh expired"
+msgstr "Token odświeżania wygasł"
+
+#: api/auth.py
+msgid "Server identity changed"
+msgstr "Tożsamość serwera się zmieniła"
+
+#: api/auth.py
+msgid "Session unavailable"
+msgstr "Sesja niedostępna"
+
+#: api/auth.py
+msgid "Start setting up a second factor first."
+msgstr "Najpierw zacznij konfigurować drugi składnik logowania."
+
+#: api/auth.py
+msgid "The new password must be different"
+msgstr "Nowe hasło musi być inne"
+
+#: api/auth.py
+msgid "This account already has a second factor."
+msgstr "To konto ma już drugi składnik logowania."
+
+#: api/auth.py
+msgid "This account asks for a code from an authenticator app; update the app or pair it from a signed-in browser."
+msgstr "To konto wymaga kodu z aplikacji uwierzytelniającej; zaktualizuj aplikację albo sparuj ją za pomocą przeglądarki, w której to konto jest zalogowane."
+
+#: api/auth.py
+msgid "This account does not have a second factor enabled."
+msgstr "To konto nie ma włączonego drugiego składnika logowania."
+
+#: api/auth.py
+msgid "This session already uses that workspace"
+msgstr "Ta sesja już korzysta z tej przestrzeni"
+
+#: api/auth.py
+msgid "This set-up has expired. Start it again."
+msgstr "Ta konfiguracja wygasła. Zacznij ją od nowa."
+
+#: api/auth.py
+msgid "This sign-in attempt has expired. Sign in again."
+msgstr "Ta próba logowania wygasła. Zaloguj się ponownie."
+
+#: api/auth.py
+msgid "Too many failed attempts from this network. Try again later."
+msgstr "Zbyt wiele nieudanych prób z tej sieci. Spróbuj ponownie później."
+
+#: api/auth.py
+msgid "Too many failed attempts. Try again later."
+msgstr "Zbyt wiele nieudanych prób. Spróbuj ponownie później."
+
+#: api/auth.py
+msgid "Too many failed sign-ins for this account. Try again later, or sign in from a browser you have used with it before."
+msgstr "Zbyt wiele nieudanych logowań na to konto. Spróbuj ponownie później albo zaloguj się w przeglądarce, w której to konto było już używane."
+
+#: api/auth.py
+msgid "Too many pairing attempts. Try again later."
+msgstr "Zbyt wiele prób parowania. Spróbuj ponownie później."
+
+#: api/auth.py identity/integrations/tokens.py
+msgid "Workspace unavailable"
+msgstr "Przestrzeń niedostępna"
+
+#: api/books.py api/review.py
+msgid "Book edition not found"
+msgstr "Nie znaleziono wydania książki"
+
+#: api/books.py
+msgid "Book work not found"
+msgstr "Nie znaleziono dzieła"
+
+#: api/books.py
+msgid "This ISBN-13 has no ISBN-10 representation"
+msgstr "Ten numer ISBN-13 nie ma odpowiednika ISBN-10"
+
+#: api/capacity.py
+msgid "The server is busy. Try again in a moment."
+msgstr "Serwer jest zajęty. Spróbuj ponownie za chwilę."
+
+#: api/capacity.py
+msgid "The upload lost its lock while it was received. Send it again."
+msgstr "Przesyłany plik utracił blokadę podczas odbierania. Wyślij go ponownie."
+
+#: api/capture_recoveries.py
+msgid "Capture recovery requires a different source workspace"
+msgstr "Odzyskanie ujęcia wymaga innej przestrzeni źródłowej"
+
+#: api/capture_recoveries.py
+msgid "Recovered media is not complete"
+msgstr "Odzyskane pliki nie są kompletne"
+
+#: api/capture_recoveries.py
+msgid "Recovery not found"
+msgstr "Nie znaleziono operacji odzyskiwania"
+
+#: api/capture_recoveries.py
+msgid "Recovery target identities must be fresh"
+msgstr "Identyfikatory docelowe odzyskiwania muszą być nowe"
+
+#: api/capture_recoveries.py
+msgid "Recovery target was not created"
+msgstr "Nie utworzono celu odzyskiwania"
+
+#: api/capture_recoveries.py
+msgid "The source capture was already recovered with a different manifest"
+msgstr "Ujęcie źródłowe zostało już odzyskane z innym manifestem"
+
+#: api/catalogue.py
+msgid "Descriptions can't be searched by meaning yet."
+msgstr "Opisów nie można jeszcze przeszukiwać po znaczeniu."
+
+#: api/catalogue.py
+msgid "Nothing can be searched by meaning yet. These results match your words only."
+msgstr "Nie można jeszcze wyszukiwać po znaczeniu. Te wyniki pasują tylko do wpisanych słów."
+
+#: api/catalogue.py
+msgid "Nothing matches by meaning."
+msgstr "Nic nie pasuje znaczeniem."
+
+#: api/catalogue.py
+msgid "Nothing similar was found. Fewer filters may help."
+msgstr "Nie znaleziono nic podobnego. Może pomóc mniej filtrów."
+
+#: api/catalogue.py
+msgid "Pandary can't search with this type of picture."
+msgstr "Pandary nie potrafi wyszukiwać za pomocą obrazu tego typu."
+
+#: api/catalogue.py
+msgid "Photos can't be searched by what they show yet."
+msgstr "Nie można jeszcze wyszukiwać po tym, co widać na zdjęciach."
+
+#: api/catalogue.py
+msgid "Search by meaning did not answer. These results match your words only."
+msgstr "Wyszukiwanie po znaczeniu nie odpowiedziało. Te wyniki pasują tylko do wpisanych słów."
+
+#: api/catalogue.py
+msgid "Search by photo did not answer. Try again in a moment."
+msgstr "Wyszukiwanie zdjęciem nie odpowiedziało. Spróbuj ponownie za chwilę."
+
+#: api/catalogue.py
+msgid "This picture is empty, damaged or larger than 10 MB."
+msgstr "Ten obraz jest pusty, uszkodzony lub większy niż 10 MB."
+
+#: api/catalogue.py
+msgid "This server is not set up to search by meaning. These results match your words only."
+msgstr "Ten serwer nie ma ustawionego wyszukiwania po znaczeniu. Te wyniki pasują tylko do wpisanych słów."
+
+#: api/catalogue.py
+msgid "This server is not set up to search by photo."
+msgstr "Ten serwer nie ma ustawionego wyszukiwania zdjęciem."
+
+#: api/catalogue.py
+msgid "This server is not set up to search by what photos show."
+msgstr "Ten serwer nie ma ustawionego wyszukiwania po tym, co widać na zdjęciach."
+
+#: api/catalogue_commands.py
+msgid "A collection name must not be blank"
+msgstr "Nazwa kolekcji nie może być pusta"
+
+#: api/catalogue_commands.py
+msgid "A referenced record disappeared while the batch was starting"
+msgstr "Jeden ze wskazanych wpisów zniknął w trakcie uruchamiania partii poleceń"
+
+#: api/catalogue_commands.py
+msgid "The record is deleted"
+msgstr "Wpis jest usunięty"
+
+#: api/catalogue_commands.py
+msgid "Unsupported command"
+msgstr "Nieobsługiwane polecenie"
+
+#: api/catalogue_filter_values.py
+msgid "A canonical property key is required for property suggestions"
+msgstr "Propozycje wartości wymagają klucza kanonicznego właściwości"
+
+#: api/catalogue_filter_values.py
+msgid "Only string properties support value suggestions"
+msgstr "Propozycje wartości są obsługiwane tylko dla właściwości tekstowych"
+
+#: api/catalogue_filter_values.py
+msgid "key is only valid for property suggestions"
+msgstr "key jest dozwolony tylko przy propozycjach wartości właściwości"
+
+#: api/catalogue_requests.py
+msgid "It would change more records now than it did when it was prepared"
+msgstr "Zmieniłoby to teraz więcej wpisów niż w chwili przygotowania"
+
+#: api/catalogue_requests.py
+msgid "One of the records has just been deleted"
+msgstr "Jeden z wpisów właśnie usunięto"
+
+#: api/catalogue_requests.py
+msgid "Request not found"
+msgstr "Nie znaleziono polecenia"
+
+#: api/catalogue_requests.py
+msgid "That record is not one of the suggestions"
+msgstr "Ten wpis nie jest jedną z propozycji"
+
+#: api/catalogue_requests.py
+msgid "The photographed thing cannot be a part of itself"
+msgstr "Sfotografowana rzecz nie może być częścią samej siebie"
+
+#: api/catalogue_requests.py
+msgid "The plan does nothing"
+msgstr "Plan niczego nie robi"
+
+#: api/catalogue_requests.py
+msgid "The request changed in the meantime"
+msgstr "Polecenie zmieniło się w międzyczasie"
+
+#: api/catalogue_requests.py
+msgid "This cannot be taken back in one step"
+msgstr "Tego nie da się cofnąć w jednym kroku"
+
+#: api/catalogue_requests.py
+msgid "Two of the parts are the same record now; choose another one"
+msgstr "Dwie z części to teraz ten sam wpis; wybierz inny"
+
+#: api/catalogue_requests.py
+msgid "“{said}” needs a record of its own; count takes several of a lot"
+msgstr "„{said}” wymaga osobnego wpisu; count bierze kilka sztuk z partii"
+
+#: api/catalogue_requests.py
+msgid "“{said}”: Its quantity is only a suggestion; set quantity first, or move the record itself"
+msgstr "„{said}”: liczba sztuk to tylko propozycja; najpierw ustaw liczbę sztuk albo przenieś sam wpis"
+
+#: api/catalogue_requests.py
+msgid "“{said}”: Nobody has counted them, so {count} cannot be taken; set quantity first"
+msgstr "„{said}”: nikt ich nie policzył, więc nie można wziąć {count}; najpierw ustaw liczbę sztuk"
+
+#: api/catalogue_requests.py
+msgid "“{said}”: There are only {there}"
+msgstr "„{said}”: liczba sztuk to tylko {there}"
+
+#: api/catalogue_requests.py
+msgid "“{said}”: these are the last of the lot, so it would go in itself"
+msgstr "„{said}”: to ostatnie sztuki z partii, więc partia trafiłaby sama w siebie"
+
+#: api/category_packs.py
+msgid "Category pack conflicts with this workspace"
+msgstr "Zestaw kategorii koliduje z tą przestrzenią"
+
+#: api/category_packs.py
+msgid "Category pack not found"
+msgstr "Nie znaleziono zestawu kategorii"
+
+#: api/category_packs.py
+msgid "The Categories changed in the meantime. Check the list again."
+msgstr "Kategorie zmieniły się w międzyczasie. Sprawdź listę jeszcze raz."
+
+#: api/category_packs.py
+msgid "The Category pack manifest changed; refresh its preview before continuing."
+msgstr "Manifest zestawu kategorii się zmienił; zanim przejdziesz dalej, odśwież jego podgląd."
+
+#: api/category_packs.py
+msgid "The Category pack manifest changed; refresh its preview before importing."
+msgstr "Manifest zestawu kategorii się zmienił; przed importem odśwież jego podgląd."
+
+#: api/category_packs.py api/metadata.py
+msgid "operation_id and Idempotency-Key must identify the same UUID"
+msgstr "operation_id i Idempotency-Key muszą wskazywać ten sam identyfikator UUID"
+
+#: api/collections.py
+msgid "A collection already uses this identity or normalized name"
+msgstr "Inna kolekcja używa już tego identyfikatora lub znormalizowanej nazwy"
+
+#: api/collections.py
+msgid "A collection already uses this normalized name"
+msgstr "Inna kolekcja używa już tej znormalizowanej nazwy"
+
+#: api/collections.py
+msgid "Collection ID already exists"
+msgstr "Kolekcja o tym identyfikatorze już istnieje"
+
+#: api/collections.py
+msgid "Collection is already active"
+msgstr "Kolekcja jest już aktywna"
+
+#: api/collections.py
+msgid "Collection is already archived"
+msgstr "Kolekcja jest już zarchiwizowana"
+
+#: api/collections.py
+msgid "Collection not found"
+msgstr "Nie znaleziono kolekcji"
+
+#: api/collections.py api/nodes.py api/record_codes.py
+msgid "operation_id and Idempotency-Key must be the same canonical UUID"
+msgstr "operation_id i Idempotency-Key muszą być tym samym kanonicznym identyfikatorem UUID"
+
+#: api/documents.py
+msgid "Document revision not found"
+msgstr "Nie znaleziono wersji dokumentu"
+
+#: api/documents.py api/node_access.py api/node_processing.py api/node_reads.py api/nodes.py api/reclassifications.py api/transcription.py documents/service.py
+msgid "Node not found"
+msgstr "Nie znaleziono wpisu"
+
+#: api/documents.py
+msgid "Node version changed"
+msgstr "Wersja wpisu się zmieniła"
+
+#: api/embedding_models.py
+msgid "Activate the underlying model endpoint first"
+msgstr "Najpierw aktywuj endpoint modelu, na którym opiera się ten model embeddingów"
+
+#: api/embedding_models.py
+msgid "Embedding model revision not found"
+msgstr "Nie znaleziono wersji modelu embeddingów"
+
+#: api/embedding_models.py
+msgid "Embedding projections require an embedding API dialect"
+msgstr "Projekcje embeddingów wymagają dialektu API dla embeddingów"
+
+#: api/embedding_models.py
+msgid "Endpoint was removed"
+msgstr "Endpoint został usunięty"
+
+#: api/embedding_models.py
+msgid "Model endpoint is retired"
+msgstr "Endpoint modelu jest wycofany"
+
+#: api/embedding_models.py api/processing_profiles.py
+msgid "Model endpoint not found"
+msgstr "Nie znaleziono endpointu modelu"
+
+#: api/embedding_models.py
+msgid "Revision is not active"
+msgstr "Wersja nie jest aktywna"
+
+#: api/embedding_models.py
+msgid "Revision is not retired"
+msgstr "Wersja nie jest wycofana"
+
+#: api/embedding_models.py
+msgid "Revision is retired"
+msgstr "Wersja jest wycofana"
+
+#: api/embedding_models.py
+msgid "Test the embedding revision successfully before activation"
+msgstr "Przed aktywacją przeprowadź udany test wersji embeddingu"
+
+#: api/embedding_models.py
+msgid "That embedding model revision already exists"
+msgstr "Taka wersja modelu embeddingów już istnieje"
+
+#: api/embedding_models.py
+msgid "The revision was activated while its probe was running; the probe result was not applied."
+msgstr "Wersję aktywowano w trakcie jej testu; wyniku testu nie zastosowano."
+
+#: api/focus_review.py
+msgid "Focus Review evidence uploads must be audio"
+msgstr "Materiały przesyłane w trybie skupienia muszą być nagraniami dźwiękowymi"
+
+#: api/focus_review.py
+msgid "Focus Review snapshot is too large; retry shortly"
+msgstr "Migawka trybu skupienia jest zbyt duża; spróbuj ponownie za chwilę"
+
+#: api/focus_review.py
+msgid "Invalid focus review cursor"
+msgstr "Nieprawidłowy kursor trybu skupienia"
+
+#: api/focus_review.py
+msgid "The capture cannot accept Later evidence"
+msgstr "Do tego ujęcia nie można dodać materiałów w ramach „Na później”"
+
+#: api/focus_review.py
+msgid "Unable to establish Focus Review snapshot"
+msgstr "Nie można utworzyć migawki trybu skupienia"
+
+#: api/identity.py
+msgid "A workspace already uses that slug"
+msgstr "Inna przestrzeń używa już tego identyfikatora"
+
+#: api/identity.py identity/accounts.py identity/deletion.py identity/ownership.py identity/sessions.py
+msgid "Account not found"
+msgstr "Nie znaleziono konta"
+
+#: api/identity.py api/trash.py dependencies.py
+msgid "Administrator required"
+msgstr "Wymagana rola administratora"
+
+#: api/identity.py
+msgid "Device not found"
+msgstr "Nie znaleziono urządzenia"
+
+#: api/identity.py
+msgid "Invalid membership role"
+msgstr "Nieprawidłowa rola członka"
+
+#: api/identity.py
+msgid "Only the owner can attach administrators"
+msgstr "Tylko właściciel może dołączać administratorów"
+
+#: api/identity.py dependencies.py
+msgid "Owner required"
+msgstr "Wymagana rola właściciela"
+
+#: api/identity.py
+msgid "Session not found"
+msgstr "Nie znaleziono sesji"
+
+#: api/identity.py
+msgid "This account already has a workspace membership"
+msgstr "To konto należy już do tej przestrzeni"
+
+#: api/imports.py
+msgid "Column {column} does not exist; the file has {count} columns."
+msgstr "Kolumna {column} nie istnieje; liczba kolumn w pliku: {count}."
+
+#: api/imports.py imports/csv_file.py
+msgid "The file is larger than the 5 MB limit."
+msgstr "Plik przekracza limit 5 MB."
+
+#: api/imports.py
+msgid "options must be a JSON object"
+msgstr "options musi być obiektem JSON"
+
+#: api/imports.py
+msgid "options must be valid JSON"
+msgstr "options musi być poprawnym JSON-em"
+
+#: api/ingestion.py
+msgid "A request waits for an assistant and is not processed as a capture"
+msgstr "Polecenie czeka na asystenta i nie jest przetwarzane jak ujęcie"
+
+#: api/ingestion.py
+msgid "Batch not found"
+msgstr "Nie znaleziono partii"
+
+#: api/ingestion.py
+msgid "One or more media assets are unavailable"
+msgstr "Co najmniej jeden z plików jest niedostępny"
+
+#: api/ingestion.py api/nodes.py
+msgid "Only a person can ask for something"
+msgstr "Tylko człowiek może o coś poprosić"
+
+#: api/ingestion.py
+msgid "The client operation ID was already used for a different manifest"
+msgstr "Identyfikator operacji z aplikacji został już użyty dla innego manifestu"
+
+#: api/ingestion.py
+msgid "The workspace does not have an active numeric quantity attribute"
+msgstr "Przestrzeń nie ma aktywnej właściwości liczbowej dla liczby sztuk"
+
+#: api/ingestion.py dependencies.py
+msgid "This integration credential cannot access this operation."
+msgstr "To poświadczenie integracji nie daje dostępu do tej operacji."
+
+#: api/ingestion.py
+msgid "Unknown destination"
+msgstr "Nieznane miejsce docelowe"
+
+#: api/ingestion.py
+msgid "processing_intent=pinned requires processing_profile_revision_id"
+msgstr "processing_intent=pinned wymaga processing_profile_revision_id"
+
+#: api/integrations.py identity/integrations/authorizations.py identity/integrations/tokens.py
+msgid "Browser session required"
+msgstr "Wymagana sesja w przeglądarce"
+
+#: api/integrations.py identity/integrations/tokens.py
+msgid "Integration credential not found"
+msgstr "Nie znaleziono poświadczenia integracji"
+
+#: api/integrations.py identity/integrations/tokens.py
+msgid "Integration operation already exists"
+msgstr "Operacja integracji już istnieje"
+
+#: api/integrity.py
+msgid "Another change was being saved at the same moment, so this one was not. Try again."
+msgstr "W tej samej chwili zapisywała się inna zmiana, więc tej nie zapisano. Spróbuj ponownie."
+
+#: api/integrity.py
+msgid "Something this refers to was changed or removed. Reload and try again."
+msgstr "Coś, czego to dotyczy, zostało zmienione lub usunięte. Wczytaj ponownie i spróbuj jeszcze raz."
+
+#: api/integrity.py
+msgid "The photo is no longer there."
+msgstr "Tego zdjęcia już nie ma."
+
+#: api/integrity.py
+msgid "This already exists."
+msgstr "To już istnieje."
+
+#: api/integrity.py
+msgid "This changed at the same time somewhere else. Reload and try again."
+msgstr "W tym samym czasie zmieniono to gdzie indziej. Wczytaj ponownie i spróbuj jeszcze raz."
+
+#: api/integrity.py
+msgid "This email address is already in use."
+msgstr "Ten adres e-mail jest już zajęty."
+
+#: api/integrity.py
+msgid "This identifier is already in use."
+msgstr "Ten identyfikator jest już zajęty."
+
+#: api/integrity.py
+msgid "This key is already in use."
+msgstr "Ten klucz jest już zajęty."
+
+#: api/integrity.py
+msgid "This name is already in use."
+msgstr "Ta nazwa jest już zajęta."
+
+#: api/integrity.py
+msgid "This operation identifier was already used for a different request."
+msgstr "Tego identyfikatora operacji użyto już w innym żądaniu."
+
+#: api/integrity.py
+msgid "This photo was being deleted. Try again."
+msgstr "To zdjęcie było właśnie usuwane. Spróbuj ponownie."
+
+#: api/jobs.py
+msgid "An embedding projection cannot be repaired by replaying one delivery; activate or rebuild the revision to start a fresh generation"
+msgstr "Projekcji embeddingów nie da się naprawić, ponawiając jedno dostarczenie; aktywuj lub przebuduj wersję, aby rozpocząć nową generację"
+
+#: api/jobs.py
+msgid "Idempotency-Key is required for manual delivery retry"
+msgstr "Ręczne ponowienie dostarczenia wymaga Idempotency-Key"
+
+#: api/jobs.py
+msgid "Job not found"
+msgstr "Nie znaleziono zadania"
+
+#: api/jobs.py
+msgid "Only a dead-lettered delivery can be manually retried"
+msgstr "Ręcznie można ponowić tylko dostarczenie oznaczone jako niedoręczalne"
+
+#: api/labels.py api/print_jobs.py
+msgid "Active label not found"
+msgstr "Nie znaleziono aktywnej etykiety"
+
+#: api/labels.py
+msgid "Client label ID and token refer to different labels"
+msgstr "Identyfikator etykiety z aplikacji i token wskazują różne etykiety"
+
+#: api/labels.py
+msgid "Client-allocated label identity is already in use"
+msgstr "Identyfikator etykiety nadany przez aplikację jest już zajęty"
+
+#: api/labels.py
+msgid "Label association changed; reload before binding"
+msgstr "Powiązanie etykiety się zmieniło; wczytaj ją ponownie, zanim ją powiążesz"
+
+#: api/labels.py
+msgid "Label association changed; reload before editing"
+msgstr "Powiązanie etykiety się zmieniło; wczytaj ją ponownie, zanim zaczniesz ją edytować"
+
+#: api/labels.py
+msgid "Label association changed; reload before revoking"
+msgstr "Powiązanie etykiety się zmieniło; wczytaj ją ponownie, zanim ją unieważnisz"
+
+#: api/labels.py
+msgid "Label identity already exists; allocate a new UUID before printing"
+msgstr "Etykieta o tym identyfikatorze już istnieje; przed drukowaniem nadaj nowy identyfikator UUID"
+
+#: api/labels.py
+msgid "Label is already bound"
+msgstr "Etykieta jest już powiązana"
+
+#: api/labels.py
+msgid "Label not found"
+msgstr "Nie znaleziono etykiety"
+
+#: api/labels.py
+msgid "Node already has a different active label"
+msgstr "Wpis ma już inną aktywną etykietę"
+
+#: api/labels.py
+msgid "Node already has a label"
+msgstr "Wpis ma już etykietę"
+
+#: api/labels.py
+msgid "Only server-allocated anonymous labels can be created in batches"
+msgstr "Partiami można tworzyć tylko anonimowe etykiety nadawane przez serwer"
+
+#: api/lineage.py
+msgid "Merge records must have the same kind"
+msgstr "Łączone wpisy muszą być tego samego rodzaju"
+
+#: api/lineage.py api/lineage_crop.py api/lineage_split.py
+msgid "Record kind is missing"
+msgstr "Brakuje rodzaju wpisu"
+
+#: api/lineage.py api/lineage_crop.py api/lineage_split.py api/node_parts.py api/review.py
+msgid "Record not found"
+msgstr "Nie znaleziono wpisu"
+
+#: api/lineage.py
+msgid "The merge target cannot also be a source"
+msgstr "Wpis docelowy przy łączeniu nie może być jednocześnie wpisem źródłowym"
+
+#: api/lineage.py api/lineage_split.py
+msgid "The workspace does not have an active quantity definition"
+msgstr "Przestrzeń nie ma aktywnej definicji liczby sztuk"
+
+#: api/lineage_crop.py
+msgid "A crop must use an available image from this record's evidence"
+msgstr "Kadr musi korzystać z dostępnego zdjęcia z materiałów tego wpisu"
+
+#: api/lineage_crop.py api/lineage_split.py
+msgid "Record is archived"
+msgstr "Wpis jest zarchiwizowany"
+
+#: api/lineage_split.py
+msgid "A proposed split crop must use media assigned to that proposal result"
+msgstr "Kadr proponowany przy podziale musi korzystać z pliku przypisanego do tego wyniku propozycji"
+
+#: api/lineage_split.py
+msgid "A split cover must be an available image from the source evidence"
+msgstr "Zdjęciem głównym po podziale musi być dostępne zdjęcie z materiałów źródłowych"
+
+#: api/lineage_split.py
+msgid "A split crop must use an available image from the source evidence"
+msgstr "Kadr przy podziale musi korzystać z dostępnego zdjęcia z materiałów źródłowych"
+
+#: api/lineage_split.py
+msgid "Every proposed item group must produce exactly one split result"
+msgstr "Z każdej proponowanej grupy przedmiotów musi powstać dokładnie jeden wynik podziału"
+
+#: api/lineage_split.py
+msgid "Every proposed item position must be used exactly once"
+msgstr "Każdej proponowanej pozycji trzeba użyć dokładnie raz"
+
+#: api/lineage_split.py
+msgid "Inherited quantity splits require positive part quantities whose sum matches the current quantity"
+msgstr "Przy podziale z zachowaniem liczby sztuk każda część musi mieć dodatnią liczbę sztuk, a suma tych liczb musi być równa obecnej liczbie"
+
+#: api/lineage_split.py
+msgid "One or more split result IDs are already in use"
+msgstr "Co najmniej jeden identyfikator wyniku podziału jest już zajęty"
+
+#: api/lineage_split.py
+msgid "One or more split result kinds are unavailable"
+msgstr "Co najmniej jeden rodzaj wyniku podziału jest niedostępny"
+
+#: api/lineage_split.py
+msgid "Only leaf records can be split"
+msgstr "Podzielić można tylko wpis, który niczego nie zawiera"
+
+#: api/lineage_split.py api/review.py
+msgid "Proposal not found"
+msgstr "Nie znaleziono propozycji"
+
+#: api/lineage_split.py
+msgid "Split result photos must be available images from the source evidence"
+msgstr "Zdjęcia w wyniku podziału muszą być dostępnymi zdjęciami z materiałów źródłowych"
+
+#: api/lineage_split.py
+msgid "The stored split proposal is invalid"
+msgstr "Zapisana propozycja podziału jest nieprawidłowa"
+
+#: api/lineage_take.py
+msgid "Something that holds other records cannot be taken from"
+msgstr "Nie można brać z czegoś, co zawiera inne wpisy"
+
+#: api/lineage_take.py
+msgid "The record is archived"
+msgstr "Wpis jest zarchiwizowany"
+
+#: api/lineage_take.py domain/node_commands.py
+msgid "The record's place type no longer exists"
+msgstr "Rodzaj miejsca tego wpisu już nie istnieje"
+
+#: api/media.py
+msgid "Another request is still sending this upload. Try again shortly."
+msgstr "Inne żądanie wciąż wysyła ten plik. Spróbuj ponownie za chwilę."
+
+#: api/media.py
+msgid "Catalogue node can no longer accept evidence"
+msgstr "Wpis w katalogu nie może już przyjmować materiałów"
+
+#: api/media.py
+msgid "Catalogue node is missing"
+msgstr "Brakuje wpisu w katalogu"
+
+#: api/media.py
+msgid "Content-Length does not match the upload manifest"
+msgstr "Content-Length nie zgadza się z manifestem przesyłania"
+
+#: api/media.py
+msgid "Invalid Content-Length"
+msgstr "Nieprawidłowy Content-Length"
+
+#: api/media.py
+msgid "Media content is temporarily unavailable"
+msgstr "Zawartość pliku jest chwilowo niedostępna"
+
+#: api/media.py
+msgid "Media is not a supported image crop source"
+msgstr "Ten plik nie jest obsługiwanym źródłem do kadrowania zdjęcia"
+
+#: api/media.py
+msgid "Media is not a supported verified image crop source"
+msgstr "Ten plik nie jest obsługiwanym, zweryfikowanym źródłem do kadrowania zdjęcia"
+
+#: api/media.py
+msgid "Media not found"
+msgstr "Nie znaleziono pliku"
+
+#: api/media.py
+msgid "Media source changed during crop verification"
+msgstr "Plik źródłowy zmienił się podczas weryfikacji kadru"
+
+#: api/media.py
+msgid "Stored media dimensions conflict with verified crop source dimensions"
+msgstr "Zapisane wymiary pliku są sprzeczne ze zweryfikowanymi wymiarami źródła kadru"
+
+#: api/media.py
+msgid "The capture no longer accepts Focus Review evidence"
+msgstr "To ujęcie nie przyjmuje już materiałów z trybu skupienia"
+
+#: api/media.py
+msgid "The client upload ID was already used for different content"
+msgstr "Identyfikator przesyłania z aplikacji został już użyty dla innej zawartości"
+
+#: api/media.py
+msgid "The ingestion entry has not created its catalogue record"
+msgstr "Pozycja przyjęcia nie utworzyła jeszcze swojego wpisu w katalogu"
+
+#: api/media.py
+msgid "The recovery expectation conflicts with an existing asset for the same SHA-256"
+msgstr "Plik oczekiwany przy odzyskiwaniu koliduje z istniejącym plikiem o tej samej sumie SHA-256"
+
+#: api/media.py
+msgid "The upload manifest does not match the active capture recovery expectation"
+msgstr "Manifest przesyłania nie zgadza się z tym, czego oczekuje trwające odzyskiwanie ujęcia"
+
+#: api/media.py
+msgid "This upload is not listed in the active capture recovery manifest"
+msgstr "Tego pliku nie ma w aktywnym manifeście odzyskiwania ujęcia"
+
+#: api/media.py
+msgid "Unknown ingestion entry"
+msgstr "Nieznana pozycja przyjęcia"
+
+#: api/media.py
+msgid "Unsupported media type"
+msgstr "Nieobsługiwany typ pliku"
+
+#: api/media.py
+msgid "Upload exceeds the configured size limit"
+msgstr "Przesyłany plik przekracza ustawiony limit rozmiaru"
+
+#: api/media.py
+msgid "Upload is no longer writable"
+msgstr "W ramach tego przesyłania nie można już zapisywać danych"
+
+#: api/media.py
+msgid "Upload not found"
+msgstr "Nie znaleziono przesyłanego pliku"
+
+#: api/media.py
+msgid "Uploaded body exceeds its manifest"
+msgstr "Przesłana treść jest większa, niż podaje manifest"
+
+#: api/metadata.py
+msgid "A category cannot be its own parent or descendant"
+msgstr "Kategoria nie może być własną kategorią nadrzędną ani podrzędną"
+
+#: api/metadata.py
+msgid "A category cannot have an archived or legacy parent"
+msgstr "Kategorią nadrzędną nie może być kategoria zarchiwizowana ani starszego typu"
+
+#: api/metadata.py
+msgid "A property already uses that canonical key"
+msgstr "Inna właściwość używa już tego klucza kanonicznego"
+
+#: api/metadata.py
+msgid "A sibling category already has this normalized name"
+msgstr "Kategoria na tym samym poziomie ma już taką znormalizowaną nazwę"
+
+#: api/metadata.py
+msgid "Category is already active"
+msgstr "Kategoria jest już aktywna"
+
+#: api/metadata.py
+msgid "Category is already archived"
+msgstr "Kategoria jest już zarchiwizowana"
+
+#: api/metadata.py
+msgid "Category key already exists"
+msgstr "Klucz kategorii już istnieje"
+
+#: api/metadata.py domain/taxonomy.py
+msgid "Category not found"
+msgstr "Nie znaleziono kategorii"
+
+#: api/metadata.py
+msgid "Category revision changed"
+msgstr "Wersja kategorii się zmieniła"
+
+#: api/metadata.py
+msgid "Create a successor from the active property revision"
+msgstr "Utwórz nową wersję na podstawie aktywnej wersji właściwości"
+
+#: api/metadata.py
+msgid "Every archetype this property applied to is archived; choose at least one"
+msgstr "Wszystkie rodzaje, których dotyczyła ta właściwość, są zarchiwizowane; wybierz co najmniej jeden"
+
+#: api/metadata.py domain/node_commands.py
+msgid "Invalid tag"
+msgstr "Nieprawidłowy tag"
+
+#: api/metadata.py
+msgid "Legacy categories are read-only"
+msgstr "Kategorie starszego typu są tylko do odczytu"
+
+#: api/metadata.py domain/attributes.py
+msgid "Property does not apply to this record's archetype"
+msgstr "Właściwość nie dotyczy rodzaju tego wpisu"
+
+#: api/metadata.py
+msgid "Property is already active"
+msgstr "Właściwość jest już aktywna"
+
+#: api/metadata.py
+msgid "Property is already retired"
+msgstr "Właściwość jest już wycofana"
+
+#: api/metadata.py
+msgid "Property not found"
+msgstr "Nie znaleziono właściwości"
+
+#: api/metadata.py
+msgid "Property revision changed"
+msgstr "Wersja właściwości się zmieniła"
+
+#: api/metadata.py
+msgid "Taxon creation was retired; create a governed Category at /metadata/categories"
+msgstr "Tworzenie taksonów wycofano; utwórz zarządzaną kategorię pod adresem /metadata/categories"
+
+#: api/metadata.py
+msgid "This Category was not archived by a restorable cascade"
+msgstr "Tej kategorii nie zarchiwizowano w ramach kaskady, którą można przywrócić"
+
+#: api/metadata.py
+msgid "Unknown parent category"
+msgstr "Nieznana kategoria nadrzędna"
+
+#: api/node_photo_order.py
+msgid "Archived nodes cannot change photo order"
+msgstr "W zarchiwizowanych wpisach nie można zmieniać kolejności zdjęć"
+
+#: api/node_photo_order.py
+msgid "photo_order must include every available linked image exactly once"
+msgstr "photo_order musi zawierać każde dostępne powiązane zdjęcie dokładnie raz"
+
+#: api/node_processing.py
+msgid "No workspace capture default is configured for processing this record"
+msgstr "W przestrzeni nie ustawiono domyślnego profilu przetwarzania ujęć, którym można by przetworzyć ten wpis"
+
+#: api/node_processing.py
+msgid "Only an active captured record can be processed"
+msgstr "Przetwarzać można tylko aktywny wpis z ujęcia"
+
+#: api/node_processing.py
+msgid "Processing is already active for this record; the new context was not added."
+msgstr "Ten wpis jest już przetwarzany; nowego kontekstu nie dodano."
+
+#: api/node_processing.py
+msgid "The observation is not linked to this captured record"
+msgstr "Ujęcie nie jest powiązane z tym dodanym wpisem"
+
+#: api/node_processing.py
+msgid "The processing idempotency key is already used for a different request"
+msgstr "Klucz idempotencji przetwarzania został już użyty dla innego żądania"
+
+#: api/node_processing.py api/reclassifications.py
+msgid "The source observation is unavailable in this workspace"
+msgstr "Ujęcie źródłowe jest niedostępne w tej przestrzeni"
+
+#: api/nodes.py
+msgid "A place type already uses that canonical key"
+msgstr "Inny rodzaj miejsca używa już tego klucza kanonicznego"
+
+#: api/nodes.py
+msgid "Evidence has active processing work"
+msgstr "Te materiały są właśnie przetwarzane"
+
+#: api/nodes.py
+msgid "Evidence is linked to another node"
+msgstr "Materiały są powiązane z innym wpisem"
+
+#: api/nodes.py
+msgid "Evidence link not found"
+msgstr "Nie znaleziono powiązania z materiałami"
+
+#: api/nodes.py
+msgid "Evidence operation ID was already used"
+msgstr "Identyfikator operacji na materiałach został już użyty"
+
+#: api/nodes.py
+msgid "Media is unavailable"
+msgstr "Plik jest niedostępny"
+
+#: api/nodes.py
+msgid "Node is archived"
+msgstr "Wpis jest zarchiwizowany"
+
+#: api/nodes.py
+msgid "Observation identity conflicts with an existing observation"
+msgstr "Identyfikator ujęcia koliduje z istniejącym ujęciem"
+
+#: api/nodes.py
+msgid "Place type is already active"
+msgstr "Rodzaj miejsca jest już aktywny"
+
+#: api/nodes.py
+msgid "Place type is already archived"
+msgstr "Rodzaj miejsca jest już zarchiwizowany"
+
+#: api/nodes.py
+msgid "Place type not found"
+msgstr "Nie znaleziono rodzaju miejsca"
+
+#: api/nodes.py
+msgid "Representative media must be an available source image or an exact split crop for this record"
+msgstr "Zdjęciem głównym musi być dostępne zdjęcie źródłowe albo dokładny kadr z podziału dla tego wpisu"
+
+#: api/nodes.py
+msgid "System place types cannot be archived"
+msgstr "Systemowych rodzajów miejsc nie można zarchiwizować"
+
+#: api/nodes.py
+msgid "The client node ID was already used for different content"
+msgstr "Identyfikator wpisu z aplikacji został już użyty dla innej zawartości"
+
+#: api/nodes.py
+msgid "The move operation ID was already used for another move"
+msgstr "Identyfikator operacji przeniesienia został już użyty dla innego przeniesienia"
+
+#: api/nodes.py
+msgid "The requested containment move is invalid or would create a cycle"
+msgstr "Takie przeniesienie jest nieprawidłowe albo utworzyłoby pętlę"
+
+#: api/notification_channels.py
+msgid "A Gotify channel needs an application token"
+msgstr "Kanał Gotify wymaga tokenu aplikacji"
+
+#: api/notification_channels.py
+msgid "A channel needs an address"
+msgstr "Kanał wymaga adresu"
+
+#: api/notification_channels.py
+msgid "An email channel has no format, address or token"
+msgstr "Kanał e-mail nie ma formatu, adresu ani tokenu"
+
+#: api/notification_channels.py
+msgid "Each person can keep one email channel in a workspace"
+msgstr "Każda osoba może mieć w przestrzeni jeden kanał e-mail"
+
+#: api/notification_channels.py
+msgid "Notification channel not found"
+msgstr "Nie znaleziono kanału powiadomień"
+
+#: api/notification_channels.py
+msgid "Send the token again when the webhook address or format changes"
+msgstr "Po zmianie adresu lub formatu webhooka podaj token ponownie"
+
+#: api/notification_channels.py
+msgid "That notification channel identifier is already in use"
+msgstr "Ten identyfikator kanału powiadomień jest już zajęty"
+
+#: api/notification_channels.py api/password_reset.py
+msgid "This Pandary installation cannot send mail yet."
+msgstr "Ta instalacja Pandary nie może jeszcze wysyłać poczty."
+
+#: api/notification_channels.py
+msgid "Wait ten seconds before testing again"
+msgstr "Przed kolejnym testem odczekaj dziesięć sekund"
+
+#: api/pagination.py
+msgid "Invalid page cursor; start again from the first page"
+msgstr "Nieprawidłowy kursor strony; zacznij od nowa od pierwszej strony"
+
+#: api/passive.py processing/passive_queue.py
+msgid "Passive work item not found"
+msgstr "Nie znaleziono zadania w przetwarzaniu pasywnym"
+
+#: api/passive_batch.py
+msgid "Passive media has an unsupported type"
+msgstr "Plik w przetwarzaniu pasywnym ma nieobsługiwany typ"
+
+#: api/passive_batch.py
+msgid "Passive media is corrupt"
+msgstr "Plik w przetwarzaniu pasywnym jest uszkodzony"
+
+#: api/passive_batch.py
+msgid "Passive media not found"
+msgstr "Nie znaleziono pliku w przetwarzaniu pasywnym"
+
+#: api/password_reset.py
+msgid "This reset link is invalid or has expired."
+msgstr "Ten link do resetowania hasła jest nieprawidłowy lub wygasł."
+
+#: api/password_reset.py
+msgid "Too many password reset requests from this network. Try again later."
+msgstr "Zbyt wiele próśb o reset hasła z tej sieci. Spróbuj ponownie później."
+
+#: api/print_jobs.py
+msgid "Active printer profile not found"
+msgstr "Nie znaleziono aktywnego profilu drukarki"
+
+#: api/print_jobs.py
+msgid "Job has no print agent"
+msgstr "Zadanie nie ma agenta druku"
+
+#: api/print_jobs.py
+msgid "Job is not claimable"
+msgstr "Zadania nie można przejąć"
+
+#: api/print_jobs.py
+msgid "Print agent has active work and cannot be rebound"
+msgstr "Agent druku ma zadania w toku i nie można go powiązać ponownie"
+
+#: api/print_jobs.py
+msgid "Print agent identity is already registered"
+msgstr "Agent druku o tym identyfikatorze jest już zarejestrowany"
+
+#: api/print_jobs.py
+msgid "Print agent is revoked"
+msgstr "Agent druku jest unieważniony"
+
+#: api/print_jobs.py api/printer_settings.py
+msgid "Print agent not found"
+msgstr "Nie znaleziono agenta druku"
+
+#: api/print_jobs.py
+msgid "Print agent selected a driver that does not match the frozen job profile"
+msgstr "Agent druku wybrał sterownik niezgodny z zamrożonym profilem zadania"
+
+#: api/print_jobs.py
+msgid "Print attempt ID already has different driver metadata"
+msgstr "Identyfikator próby wydruku ma już inne metadane sterownika"
+
+#: api/print_jobs.py
+msgid "Print attempt already has a different terminal result"
+msgstr "Próba wydruku ma już inny wynik końcowy"
+
+#: api/print_jobs.py
+msgid "Print attempt no longer has an owning agent"
+msgstr "Próba wydruku nie należy już do żadnego agenta"
+
+#: api/print_jobs.py
+msgid "Print attempt not found"
+msgstr "Nie znaleziono próby wydruku"
+
+#: api/print_jobs.py
+msgid "Print job agent changed"
+msgstr "Agent zadania drukowania się zmienił"
+
+#: api/print_jobs.py
+msgid "Print job lease expired"
+msgstr "Rezerwacja zadania drukowania wygasła"
+
+#: api/print_jobs.py
+msgid "Print job not found"
+msgstr "Nie znaleziono zadania drukowania"
+
+#: api/print_jobs.py
+msgid "Print job or operation ID already exists"
+msgstr "Zadanie drukowania lub identyfikator operacji już istnieje"
+
+#: api/print_jobs.py
+msgid "Print operation ID is already used for another job"
+msgstr "Identyfikator operacji wydruku jest już użyty dla innego zadania"
+
+#: api/print_jobs.py
+msgid "Print operation ID is already used for another label"
+msgstr "Identyfikator operacji wydruku jest już użyty dla innej etykiety"
+
+#: api/print_jobs.py
+msgid "Printer profile references a model missing from this catalogue revision"
+msgstr "Profil drukarki wskazuje model, którego brakuje w tej wersji katalogu"
+
+#: api/print_jobs.py
+msgid "Register this application session as a device before enabling printing"
+msgstr "Przed włączeniem drukowania zarejestruj tę sesję aplikacji jako urządzenie"
+
+#: api/print_jobs.py
+msgid "Test print job or operation ID already exists"
+msgstr "Zadanie drukowania testowego lub identyfikator operacji już istnieje"
+
+#: api/print_jobs.py
+msgid "Test print requires an active printer profile"
+msgstr "Wydruk testowy wymaga aktywnego profilu drukarki"
+
+#: api/print_jobs.py
+msgid "The label is bound to a deleted record"
+msgstr "Etykieta jest powiązana z usuniętym wpisem"
+
+#: api/print_jobs.py
+msgid "The labelled record was deleted before printing began"
+msgstr "Oznaczony etykietą wpis usunięto przed rozpoczęciem drukowania"
+
+#: api/print_jobs.py
+msgid "The selected label template revision is not active"
+msgstr "Wybrana wersja szablonu etykiety nie jest aktywna"
+
+#: api/print_jobs.py
+msgid "This job may already have reached the printer and cannot be safely cancelled"
+msgstr "To zadanie mogło już dotrzeć do drukarki i nie można go bezpiecznie anulować"
+
+#: api/print_jobs.py
+msgid "This session is not associated with a registered device"
+msgstr "Ta sesja nie jest przypisana do zarejestrowanego urządzenia"
+
+#: api/print_jobs.py
+msgid "Workspace printing policy is not initialized"
+msgstr "Nie zainicjowano zasad drukowania w przestrzeni"
+
+#: api/printer_settings.py
+msgid "Active label template revision not found"
+msgstr "Nie znaleziono aktywnej wersji szablonu etykiety"
+
+#: api/printer_settings.py
+msgid "Built-in media preset does not belong to this printer vendor"
+msgstr "Wbudowany nośnik nie jest przeznaczony dla drukarek tego producenta"
+
+#: api/printer_settings.py
+msgid "Built-in media preset is not present in the pinned catalogue"
+msgstr "Wbudowanego nośnika nie ma w przypiętym katalogu"
+
+#: api/printer_settings.py
+msgid "Choose another default label template first, then retire this one."
+msgstr "Najpierw wybierz inny domyślny szablon etykiety, a potem wycofaj ten."
+
+#: api/printer_settings.py
+msgid "Choose another default printer first, then retire this profile."
+msgstr "Najpierw wybierz inną domyślną drukarkę, a potem wycofaj ten profil."
+
+#: api/printer_settings.py
+msgid "Choose either built-in or custom media, not both"
+msgstr "Wybierz nośnik wbudowany albo własny, nie oba naraz"
+
+#: api/printer_settings.py
+msgid "Create or restore another label template first; at least one active template is needed."
+msgstr "Najpierw utwórz lub przywróć inny szablon etykiety; potrzebny jest co najmniej jeden aktywny szablon."
+
+#: api/printer_settings.py
+msgid "Label template not found"
+msgstr "Nie znaleziono szablonu etykiety"
+
+#: api/printer_settings.py
+msgid "Media profile ID or key is already in use"
+msgstr "Identyfikator lub klucz profilu nośnika jest już zajęty"
+
+#: api/printer_settings.py
+msgid "Media profile not found"
+msgstr "Nie znaleziono profilu nośnika"
+
+#: api/printer_settings.py
+msgid "Paper mode is not supported by this printer"
+msgstr "Ta drukarka nie obsługuje tego trybu papieru"
+
+#: api/printer_settings.py
+msgid "Printer model is not present in the pinned catalogue"
+msgstr "Modelu drukarki nie ma w przypiętym katalogu"
+
+#: api/printer_settings.py
+msgid "Printer profile ID is already in use"
+msgstr "Identyfikator profilu drukarki jest już zajęty"
+
+#: api/printer_settings.py
+msgid "Printer profile not found"
+msgstr "Nie znaleziono profilu drukarki"
+
+#: api/printer_settings.py
+msgid "Printing policy not found"
+msgstr "Nie znaleziono zasad drukowania"
+
+#: api/printer_settings.py
+msgid "Restore the label stock first, then restore this printer profile."
+msgstr "Najpierw przywróć nośnik etykiet, a potem ten profil drukarki."
+
+#: api/printer_settings.py
+msgid "Restore the label template first, then restore this printer profile."
+msgstr "Najpierw przywróć szablon etykiety, a potem ten profil drukarki."
+
+#: api/printer_settings.py
+msgid "Restore this label stock first, then edit it."
+msgstr "Najpierw przywróć ten nośnik etykiet, a potem go edytuj."
+
+#: api/printer_settings.py
+msgid "Template revision changed concurrently; retry from the latest revision"
+msgstr "Wersja szablonu zmieniła się w tym samym czasie; spróbuj ponownie na najnowszej wersji"
+
+#: api/printer_settings.py
+msgid "The default printer profile is retired"
+msgstr "Domyślny profil drukarki jest wycofany"
+
+#: api/printer_settings.py
+msgid "This label template has no retired revision to restore."
+msgstr "Ten szablon etykiety nie ma wycofanej wersji do przywrócenia."
+
+#: api/printer_settings.py
+msgid "This label template is already active."
+msgstr "Ten szablon etykiety jest już aktywny."
+
+#: api/printer_settings.py
+msgid "This label template is already retired."
+msgstr "Ten szablon etykiety jest już wycofany."
+
+#: api/printer_settings.py
+msgid "This printer's label template revision is no longer available. Add a new printer instead."
+msgstr "Wersja szablonu etykiety dla tej drukarki nie jest już dostępna. Zamiast tego dodaj nową drukarkę."
+
+#: api/processing_profiles.py
+msgid "A unified profile has exactly one fused stage"
+msgstr "Profil jednolity ma dokładnie jeden połączony etap"
+
+#: api/processing_profiles.py
+msgid "Activate a processing profile revision before using this profile for capture"
+msgstr "Zanim użyjesz tego profilu przetwarzania do ujęć, aktywuj jego wersję"
+
+#: api/processing_profiles.py
+msgid "Every role endpoint must remain active"
+msgstr "Każdy endpoint roli musi pozostać aktywny"
+
+#: api/processing_profiles.py
+msgid "Model role not found"
+msgstr "Nie znaleziono roli modelu"
+
+#: api/processing_profiles.py
+msgid "Model role revision not found"
+msgstr "Nie znaleziono wersji roli modelu"
+
+#: api/processing_profiles.py
+msgid "Only a tested revision belonging to this profile can be activated"
+msgstr "Aktywować można tylko przetestowaną wersję należącą do tego profilu"
+
+#: api/processing_profiles.py
+msgid "Only a tested revision belonging to this role can be activated"
+msgstr "Aktywować można tylko przetestowaną wersję należącą do tej roli"
+
+#: api/processing_profiles.py
+msgid "Passive stages do not execute server research tools"
+msgstr "Etapy pasywne nie uruchamiają na serwerze narzędzi do wyszukiwania informacji"
+
+#: api/processing_profiles.py
+msgid "Primary and fallback endpoints must be unique"
+msgstr "Endpointy główny i zapasowe nie mogą się powtarzać"
+
+#: api/processing_profiles.py
+msgid "Processing profile not found"
+msgstr "Nie znaleziono profilu przetwarzania"
+
+#: api/processing_profiles.py
+msgid "Processing profile revision not found"
+msgstr "Nie znaleziono wersji profilu przetwarzania"
+
+#: api/processing_profiles.py
+msgid "Profile has no ordinary stages"
+msgstr "Profil nie ma zwykłych etapów"
+
+#: api/processing_profiles.py
+msgid "Profile has no revision to clone"
+msgstr "Profil nie ma wersji do sklonowania"
+
+#: api/processing_profiles.py
+msgid "Profile needs an ordinary stage"
+msgstr "Profil wymaga zwykłego etapu"
+
+#: api/processing_profiles.py
+msgid "Provider stages require a model role"
+msgstr "Etapy u dostawcy wymagają roli modelu"
+
+#: api/processing_profiles.py
+msgid "Revision not found"
+msgstr "Nie znaleziono wersji"
+
+#: api/processing_profiles.py
+msgid "Stage keys must be unique within a profile revision"
+msgstr "Klucze etapów w wersji profilu nie mogą się powtarzać"
+
+#: api/processing_profiles.py api/trash.py identity/accounts.py identity/members.py identity/ownership.py
+msgid "Workspace not found"
+msgstr "Nie znaleziono przestrzeni"
+
+#: api/processing_profiles.py
+msgid "document_extract cannot use a tool policy"
+msgstr "document_extract nie może używać zasad narzędzi"
+
+#: api/processing_profiles.py
+msgid "document_extract requires document support"
+msgstr "document_extract wymaga obsługi dokumentów"
+
+#: api/processing_profiles.py
+msgid "document_extract requires its sole document_extract task contract"
+msgstr "document_extract wymaga, aby jedynym kontraktem zadania był document_extract"
+
+#: api/processing_profiles.py
+msgid "document_extract task contract belongs only to the conditional stage"
+msgstr "Kontrakt zadania document_extract należy tylko do etapu warunkowego"
+
+#: api/processing_runs.py
+msgid "A completed processing run cannot be cancelled"
+msgstr "Zakończonego przebiegu przetwarzania nie można anulować"
+
+#: api/processing_runs.py
+msgid "Another processing run is already active for this record"
+msgstr "Dla tego wpisu trwa już inny przebieg przetwarzania"
+
+#: api/processing_runs.py
+msgid "Idempotency-Key must be a canonical UUID"
+msgstr "Idempotency-Key musi być kanonicznym identyfikatorem UUID"
+
+#: api/processing_runs.py
+msgid "Only a failed or partially successful processing run can be retried"
+msgstr "Ponowić można tylko przebieg przetwarzania nieudany lub udany częściowo"
+
+#: api/processing_runs.py
+msgid "Processing run not found"
+msgstr "Nie znaleziono przebiegu przetwarzania"
+
+#: api/processing_runs.py
+msgid "Reclassification runs cannot create ordinary reruns; retry the correction or start a new reclassification instead."
+msgstr "Przebiegów ponownego rozpoznawania nie można uruchomić ponownie w zwykły sposób; ponów poprawkę albo zacznij ponowne rozpoznawanie od nowa."
+
+#: api/processing_runs.py
+msgid "That processing idempotency key is already in use"
+msgstr "Ten klucz idempotencji przetwarzania jest już zajęty"
+
+#: api/processing_runs.py domain/operations.py
+msgid "The idempotency key was already used for a different request"
+msgstr "Klucz idempotencji został już użyty dla innego żądania"
+
+#: api/processing_runs.py
+msgid "The processing run has an invalid catalogue target"
+msgstr "Przebieg przetwarzania ma nieprawidłowy cel w katalogu"
+
+#: api/processing_runs.py
+msgid "The processing target is no longer active"
+msgstr "Cel przetwarzania nie jest już aktywny"
+
+#: api/processing_runs.py
+msgid "The requested rerun target is no longer active"
+msgstr "Wskazany cel ponownego przebiegu nie jest już aktywny"
+
+#: api/processing_runs.py
+msgid "The rerun target is no longer associated with the source observation"
+msgstr "Cel ponownego przebiegu nie jest już powiązany z ujęciem źródłowym"
+
+#: api/processing_runs.py
+msgid "The rerun target is not associated with the source observation"
+msgstr "Cel ponownego przebiegu nie jest powiązany z ujęciem źródłowym"
+
+#: api/processing_runs.py
+msgid "The source observation has no active catalogue target"
+msgstr "Ujęcie źródłowe nie ma aktywnego celu w katalogu"
+
+#: api/processing_runs.py
+msgid "The source observation is linked to multiple active catalogue nodes; target_node_id is required"
+msgstr "Ujęcie źródłowe jest powiązane z kilkoma aktywnymi wpisami w katalogu; wymagane jest target_node_id"
+
+#: api/processing_runs.py
+msgid "The source observation is no longer associated with its origin"
+msgstr "Ujęcie źródłowe nie jest już powiązane z wpisem, z którego pochodzi"
+
+#: api/processing_runs.py
+msgid "The source observation is no longer associated with the rerun target"
+msgstr "Ujęcie źródłowe nie jest już powiązane z celem ponownego przebiegu"
+
+#: api/processing_runs.py
+msgid "The source observation is no longer available"
+msgstr "Ujęcie źródłowe nie jest już dostępne"
+
+#: api/processing_runs.py
+msgid "The source run's pinned profile revision is unavailable"
+msgstr "Przypięta wersja profilu z przebiegu źródłowego jest niedostępna"
+
+#: api/providers.py
+msgid "A retired provider budget cannot be changed"
+msgstr "Budżetu wycofanego dostawcy nie można zmienić"
+
+#: api/providers.py
+msgid "Active or retired model revisions are immutable; create a new revision"
+msgstr "Aktywnych i wycofanych wersji modeli nie można zmieniać; utwórz nową wersję"
+
+#: api/providers.py
+msgid "Active provider connections can only be renamed; add a new connection and retire the old one to change any other setting"
+msgstr "W aktywnych połączeniach z dostawcami można zmienić tylko nazwę; aby zmienić inne ustawienie, dodaj nowe połączenie i wycofaj stare"
+
+#: api/providers.py
+msgid "Capability keys must be unique"
+msgstr "Klucze możliwości nie mogą się powtarzać"
+
+#: api/providers.py
+msgid "Enter the key again to change the address. A stored key is only sent to the address it was saved for."
+msgstr "Aby zmienić adres, wpisz klucz jeszcze raz. Zapisany klucz jest wysyłany tylko na adres, dla którego go zapisano."
+
+#: api/providers.py
+msgid "Model is already retired"
+msgstr "Model jest już wycofany"
+
+#: api/providers.py
+msgid "Model is retired"
+msgstr "Model jest wycofany"
+
+#: api/providers.py
+msgid "Model not found"
+msgstr "Nie znaleziono modelu"
+
+#: api/providers.py
+msgid "Private model endpoints must use HTTP or HTTPS"
+msgstr "Prywatne endpointy modeli muszą używać HTTP lub HTTPS"
+
+#: api/providers.py
+msgid "Provider is already retired"
+msgstr "Dostawca jest już wycofany"
+
+#: api/providers.py
+msgid "Provider is not retired"
+msgstr "Dostawca nie jest wycofany"
+
+#: api/providers.py
+msgid "Provider is retired"
+msgstr "Dostawca jest wycofany"
+
+#: api/providers.py
+msgid "Provider not found"
+msgstr "Nie znaleziono dostawcy"
+
+#: api/providers.py
+msgid "Replacement authentication credentials must contain a non-empty secret"
+msgstr "Nowe dane uwierzytelniające muszą zawierać niepusty sekret"
+
+#: api/providers.py
+msgid "Replacement credentials cannot be used with this provider configuration"
+msgstr "Nowych danych uwierzytelniających nie można użyć z tą konfiguracją dostawcy"
+
+#: api/providers.py
+msgid "Replacement credentials cannot change the configured Vertex project"
+msgstr "Nowe dane uwierzytelniające nie mogą zmieniać ustawionego projektu Vertex"
+
+#: api/providers.py
+msgid "Replacement credentials do not match this provider authentication strategy"
+msgstr "Nowe dane uwierzytelniające nie pasują do metody uwierzytelniania tego dostawcy"
+
+#: api/providers.py
+msgid "Retired provider connections are immutable; restore the connection first"
+msgstr "Wycofanych połączeń z dostawcami nie można zmieniać; najpierw przywróć połączenie"
+
+#: api/providers.py
+msgid "Stored provider credentials cannot be decrypted with the active key"
+msgstr "Zapisanych danych uwierzytelniających dostawcy nie da się odszyfrować aktywnym kluczem"
+
+#: api/providers.py
+msgid "Test the provider and model endpoint successfully before activation"
+msgstr "Przed aktywacją przeprowadź udany test dostawcy i endpointu modelu"
+
+#: api/providers.py
+msgid "That model alias revision already exists"
+msgstr "Taka wersja aliasu modelu już istnieje"
+
+#: api/providers.py
+msgid "The Vertex service account JSON does not contain project_id"
+msgstr "JSON konta usługi Vertex nie zawiera pola project_id"
+
+#: api/providers.py
+msgid "The model's provider connection is retired; restore the connection first"
+msgstr "Połączenie z dostawcą tego modelu jest wycofane; najpierw przywróć połączenie"
+
+#: api/providers.py
+msgid "The provider base URL is invalid or contains credentials"
+msgstr "Bazowy adres URL dostawcy jest nieprawidłowy lub zawiera dane logowania"
+
+#: api/providers.py
+msgid "The provider or model changed while its probe was running; the probe result was not applied."
+msgstr "Dostawca lub model zmienił się w trakcie testu; wyniku testu nie zastosowano."
+
+#: api/providers.py
+msgid "The provider or model was retired while its probe was running"
+msgstr "Dostawcę lub model wycofano w trakcie testu"
+
+#: api/providers.py
+msgid "The submitted Vertex project conflicts with project_id in the service account JSON"
+msgstr "Podany projekt Vertex jest sprzeczny z project_id w pliku JSON konta usługi"
+
+#: api/providers.py
+msgid "This provider does not use replaceable authentication credentials"
+msgstr "Ten dostawca nie używa danych uwierzytelniających, które można wymienić"
+
+#: api/providers.py
+msgid "This provider profile requires a base URL"
+msgstr "Ten profil dostawcy wymaga bazowego adresu URL"
+
+#: api/providers.py
+msgid "This provider requires a Vertex service account credential object"
+msgstr "Ten dostawca wymaga obiektu z danymi uwierzytelniającymi konta usługi Vertex"
+
+#: api/providers.py
+msgid "Vertex connections require project and location"
+msgstr "Połączenia Vertex wymagają projektu i lokalizacji"
+
+#: api/providers.py
+msgid "Vertex service-account authentication requires a service account JSON object"
+msgstr "Uwierzytelnianie kontem usługi Vertex wymaga obiektu JSON konta usługi"
+
+#: api/providers.py
+msgid "compatibility_profile is only xiaomi_mimo or minimax on OpenAI-compatible connections"
+msgstr "compatibility_profile może mieć tylko wartość xiaomi_mimo lub minimax, i to w połączeniach zgodnych z OpenAI"
+
+#: api/providers.py
+msgid "provider_model_id must be between 1 and 500 characters"
+msgstr "provider_model_id musi mieć od 1 do 500 znaków"
+
+#: api/reclassification_values.py api/reclassifications.py
+msgid "This reclassification candidate is invalid"
+msgstr "Ta propozycja ponownego rozpoznania jest nieprawidłowa"
+
+#: api/reclassification_values.py
+msgid "This reclassification has no valid candidate to accept"
+msgstr "To ponowne rozpoznanie nie ma prawidłowej propozycji do zaakceptowania"
+
+#: api/reclassifications.py
+msgid "A reclassification attribute is not defined for this archetype"
+msgstr "Właściwość z ponownego rozpoznania nie jest zdefiniowana dla tego rodzaju"
+
+#: api/reclassifications.py
+msgid "A reclassification is already generating for this record"
+msgstr "Dla tego wpisu trwa już ponowne rozpoznawanie"
+
+#: api/reclassifications.py
+msgid "A reclassification taxonomy path is duplicated"
+msgstr "Ścieżka taksonomii w ponownym rozpoznaniu się powtarza"
+
+#: api/reclassifications.py
+msgid "A reviewed Category is no longer active"
+msgstr "Jedna ze sprawdzonych kategorii nie jest już aktywna"
+
+#: api/reclassifications.py
+msgid "Administrator required to set taxonomy paths"
+msgstr "Ustawianie ścieżek taksonomii wymaga roli administratora"
+
+#: api/reclassifications.py
+msgid "All source observation media must be available before reclassification"
+msgstr "Przed ponownym rozpoznaniem muszą być dostępne wszystkie pliki z ujęcia źródłowego"
+
+#: api/reclassifications.py
+msgid "No workspace capture default is configured for reclassification"
+msgstr "W przestrzeni nie ustawiono domyślnego profilu przetwarzania ujęć, którym można by ponownie rozpoznać wpis"
+
+#: api/reclassifications.py
+msgid "Only an active ready record can be reclassified"
+msgstr "Ponownie rozpoznać można tylko aktywny, gotowy wpis"
+
+#: api/reclassifications.py
+msgid "Reclassification not found"
+msgstr "Nie znaleziono ponownego rozpoznania"
+
+#: api/reclassifications.py
+msgid "Resolve the record's current review proposals before reclassifying it"
+msgstr "Przed ponownym rozpoznaniem rozstrzygnij obecne propozycje do sprawdzenia dla tego wpisu"
+
+#: api/reclassifications.py
+msgid "The reclassification changed; refresh it before deciding"
+msgstr "Ponowne rozpoznanie się zmieniło; odśwież je przed podjęciem decyzji"
+
+#: api/reclassifications.py
+msgid "The source observation is not linked to this ready record"
+msgstr "Ujęcie źródłowe nie jest powiązane z tym gotowym wpisem"
+
+#: api/reclassifications.py
+msgid "This processing profile has {count} stages; reclassification needs a profile with exactly one catalogue stage"
+msgstr "Liczba etapów w tym profilu przetwarzania: {count}; ponowne rozpoznawanie wymaga profilu z dokładnie jednym etapem katalogowym"
+
+#: api/reclassifications.py
+msgid "This reclassification is not available for a decision"
+msgstr "Nie można podjąć decyzji o tym ponownym rozpoznaniu"
+
+#: api/record_codes.py
+msgid "The record code settings could not be materialised"
+msgstr "Nie udało się utworzyć ustawień kodów wpisów"
+
+#: api/review.py
+msgid "A book edit requires an existing edition_id"
+msgstr "Edycja książki wymaga istniejącego edition_id"
+
+#: api/review.py
+msgid "A taxonomy edit requires an existing taxon_id"
+msgstr "Edycja taksonomii wymaga istniejącego taxon_id"
+
+#: api/review.py
+msgid "That tag is already attached to this record"
+msgstr "Ten tag jest już przypisany do tego wpisu"
+
+#: api/review.py
+msgid "That taxonomy value is already attached to this record"
+msgstr "Ta wartość taksonomii jest już przypisana do tego wpisu"
+
+#: api/review.py
+msgid "The edited value must contain text"
+msgstr "Poprawiona wartość musi zawierać tekst"
+
+#: api/review.py
+msgid "Use either node_id or node_ids, not both"
+msgstr "Użyj node_id albo node_ids, nie obu naraz"
+
+#: api/review.py
+msgid "Use the split-record action to accept or edit a multi-item proposal"
+msgstr "Aby zaakceptować lub poprawić propozycję kilku przedmiotów, użyj podziału wpisu"
+
+#: api/saved_views.py
+msgid "A workspace can have 50 saved views. Delete one first."
+msgstr "Przestrzeń może mieć 50 zapisanych widoków. Najpierw któryś usuń."
+
+#: api/saved_views.py
+msgid "Saved view ID already exists"
+msgstr "Identyfikator zapisanego widoku już istnieje"
+
+#: api/saved_views.py
+msgid "Saved view ID or name already exists"
+msgstr "Identyfikator lub nazwa zapisanego widoku już istnieje"
+
+#: api/saved_views.py
+msgid "Saved view not found"
+msgstr "Nie znaleziono zapisanego widoku"
+
+#: api/saved_views.py
+msgid "This workspace already has a view called {name}."
+msgstr "Ta przestrzeń ma już widok o nazwie „{name}”."
+
+#: api/share_links.py
+msgid "An archived record can't be shared."
+msgstr "Zarchiwizowanego wpisu nie można udostępnić."
+
+#: api/share_links.py
+msgid "This link has already ended."
+msgstr "Ten link już nie działa."
+
+#: api/share_links.py
+msgid "This record changed in the meantime. Look again at what to share."
+msgstr "Wpis zmienił się w międzyczasie. Sprawdź jeszcze raz, co udostępnić."
+
+#: api/shared.py
+msgid "This link has expired or was stopped."
+msgstr "Ten link wygasł lub został wyłączony."
+
+#: api/shared.py
+msgid "This photo is being prepared."
+msgstr "To zdjęcie jest przygotowywane."
+
+#: api/tool_settings.py
+msgid "A custom endpoint is not supported for this adapter."
+msgstr "Ten adapter nie obsługuje własnego endpointu."
+
+#: api/tool_settings.py
+msgid "A tool may appear only once in a policy revision"
+msgstr "Narzędzie może wystąpić w wersji zasad tylko raz"
+
+#: api/tool_settings.py
+msgid "Activate {tools} first, then test the policy again"
+msgstr "Najpierw aktywuj połączenia: {tools}, a potem przetestuj zasady ponownie"
+
+#: api/tool_settings.py
+msgid "Active tool connections can only be renamed; add a new connection and retire the old one to change any other setting"
+msgstr "W aktywnych połączeniach narzędzi można zmienić tylko nazwę; aby zmienić inne ustawienie, dodaj nowe połączenie i wycofaj stare"
+
+#: api/tool_settings.py
+msgid "Combined book catalogues use their individual standard endpoints."
+msgstr "Połączone katalogi książek używają własnych standardowych endpointów."
+
+#: api/tool_settings.py
+msgid "Connection is already retired"
+msgstr "Połączenie jest już wycofane"
+
+#: api/tool_settings.py
+msgid "Connection is not retired"
+msgstr "Połączenie nie jest wycofane"
+
+#: api/tool_settings.py
+msgid "Connection is retired"
+msgstr "Połączenie jest wycofane"
+
+#: api/tool_settings.py
+msgid "Endpoint hostname is not valid for this adapter."
+msgstr "Nazwa hosta endpointu nie jest prawidłowa dla tego adaptera."
+
+#: api/tool_settings.py
+msgid "Policy is retired"
+msgstr "Zasady są wycofane"
+
+#: api/tool_settings.py
+msgid "Reader endpoint is only valid for Jina Search & Reader."
+msgstr "Endpoint czytnika jest prawidłowy tylko dla Jina Search & Reader."
+
+#: api/tool_settings.py
+msgid "Replacement credentials must contain a non-empty API key"
+msgstr "Nowe dane uwierzytelniające muszą zawierać niepusty klucz API"
+
+#: api/tool_settings.py
+msgid "Replacement credentials must contain a non-empty secret"
+msgstr "Nowe dane uwierzytelniające muszą zawierać niepusty sekret"
+
+#: api/tool_settings.py
+msgid "Retired tool connections are immutable; restore the connection first"
+msgstr "Wycofanych połączeń narzędzi nie można zmieniać; najpierw przywróć połączenie"
+
+#: api/tool_settings.py
+msgid "Stored tool credentials cannot be decrypted with the active key"
+msgstr "Zapisanych danych uwierzytelniających narzędzia nie da się odszyfrować aktywnym kluczem"
+
+#: api/tool_settings.py
+msgid "Test the connection successfully before activation"
+msgstr "Przed aktywacją przeprowadź udany test połączenia"
+
+#: api/tool_settings.py
+msgid "Test the policy successfully before activation"
+msgstr "Przed aktywacją przeprowadź udany test zasad"
+
+#: api/tool_settings.py
+msgid "Tool connection not found"
+msgstr "Nie znaleziono połączenia narzędzia"
+
+#: api/tool_settings.py
+msgid "Tool policy not found"
+msgstr "Nie znaleziono zasad narzędzi"
+
+#: api/transcription.py
+msgid "A non-retired OpenAI-compatible workspace provider is required"
+msgstr "Wymagany jest zgodny z OpenAI dostawca w przestrzeni, który nie jest wycofany"
+
+#: api/transcription.py
+msgid "Available media asset not found"
+msgstr "Nie znaleziono dostępnego pliku"
+
+#: api/transcription.py
+msgid "Local transcription uses the fixed model"
+msgstr "Transkrypcja lokalna używa stałego modelu"
+
+#: api/transcription.py
+msgid "Media asset is not linked to this observation"
+msgstr "Plik nie jest powiązany z tym ujęciem"
+
+#: api/transcription.py
+msgid "Observation is not linked to this node"
+msgstr "Ujęcie nie jest powiązane z tym wpisem"
+
+#: api/transcription.py
+msgid "Observation not found"
+msgstr "Nie znaleziono ujęcia"
+
+#: api/transcription.py
+msgid "Off mode cannot select a model or provider"
+msgstr "W trybie wyłączonym nie można wybrać modelu ani dostawcy"
+
+#: api/transcription.py
+msgid "Only audio media can be transcribed"
+msgstr "Transkrybować można tylko pliki dźwiękowe"
+
+#: api/transcription.py
+msgid "Only failed transcription jobs may be retried"
+msgstr "Ponowić można tylko nieudane zadania transkrypcji"
+
+#: api/transcription.py
+msgid "OpenAI requires provider credentials"
+msgstr "OpenAI wymaga danych uwierzytelniających dostawcy"
+
+#: api/transcription.py
+msgid "Provider authentication is unsupported"
+msgstr "Ten sposób uwierzytelniania u dostawcy nie jest obsługiwany"
+
+#: api/transcription.py
+msgid "Provider base URL is invalid"
+msgstr "Bazowy adres URL dostawcy jest nieprawidłowy"
+
+#: api/transcription.py
+msgid "Provider credentials are required"
+msgstr "Wymagane są dane uwierzytelniające dostawcy"
+
+#: api/transcription.py
+msgid "Remote transcription requires provider and model"
+msgstr "Zdalna transkrypcja wymaga dostawcy i modelu"
+
+#: api/transcription.py
+msgid "Transcription evidence is no longer attached to a live node"
+msgstr "Materiał do transkrypcji nie jest już dołączony do istniejącego wpisu"
+
+#: api/transcription.py
+msgid "Transcription evidence is no longer linked to this node"
+msgstr "Materiał do transkrypcji nie jest już powiązany z tym wpisem"
+
+#: api/transcription.py
+msgid "Transcription evidence is no longer linked to this observation"
+msgstr "Materiał do transkrypcji nie jest już powiązany z tym ujęciem"
+
+#: api/transcription.py
+msgid "Transcription is not enabled or configured for this workspace"
+msgstr "Transkrypcja w tej przestrzeni nie jest włączona albo nie jest skonfigurowana"
+
+#: api/transcription.py
+msgid "Transcription job evidence changed while retrying"
+msgstr "Materiał zadania transkrypcji zmienił się podczas ponawiania"
+
+#: api/transcription.py
+msgid "Transcription job not found"
+msgstr "Nie znaleziono zadania transkrypcji"
+
+#: api/transcription.py
+msgid "Transcription settings changed"
+msgstr "Ustawienia transkrypcji się zmieniły"
+
+#: api/trash.py
+msgid "An erasure of the Trash is already running"
+msgstr "Trwa już opróżnianie kosza"
+
+#: api/trash.py dependencies.py
+msgid "Password change required"
+msgstr "Wymagana zmiana hasła"
+
+#: api/trash.py
+msgid "Permanent deletion requires a signed-in web session"
+msgstr "Usunięcie na zawsze wymaga zalogowanej sesji w przeglądarce"
+
+#: books/review.py
+msgid "Book binding requires an active Item or Book kind"
+msgstr "Powiązanie z książką wymaga aktywnego rodzaju „Przedmiot” lub „Książka”"
+
+#: books/review.py
+msgid "The Book kind is unavailable"
+msgstr "Rodzaj „Książka” jest niedostępny"
+
+#: db/locks.py
+msgid "The server is holding as many long-running calls as it can. Try again shortly."
+msgstr "Serwer obsługuje już tyle długich połączeń, ile może. Spróbuj ponownie za chwilę."
+
+#: dependencies.py
+msgid "Authentication required"
+msgstr "Wymagane zalogowanie"
+
+#: dependencies.py
+msgid "CSRF token required"
+msgstr "Wymagany token CSRF"
+
+#: dependencies.py
+msgid "Invalid workspace context"
+msgstr "Nieprawidłowy kontekst przestrzeni"
+
+#: dependencies.py
+msgid "The browser workspace changed. Return to the capture workspace before syncing."
+msgstr "Przestrzeń w przeglądarce się zmieniła. Przed synchronizacją wróć do przestrzeni, w której powstało ujęcie."
+
+#: documents/service.py
+msgid "A book binding prevents Document acceptance"
+msgstr "Powiązanie z książką uniemożliwia zaakceptowanie dokumentu"
+
+#: documents/service.py
+msgid "A correction must retain every source page"
+msgstr "Poprawka musi zachować wszystkie strony źródłowe"
+
+#: documents/service.py
+msgid "A document edit requires a payload"
+msgstr "Edycja dokumentu wymaga danych"
+
+#: documents/service.py
+msgid "An edit must retain every source page"
+msgstr "Edycja musi zachować wszystkie strony źródłowe"
+
+#: documents/service.py
+msgid "Document acceptance requires an active Item or Document kind"
+msgstr "Zaakceptowanie dokumentu wymaga aktywnego rodzaju „Przedmiot” lub „Dokument”"
+
+#: documents/service.py
+msgid "Document body exceeds 4 MiB"
+msgstr "Treść dokumentu przekracza 4 MiB"
+
+#: documents/service.py
+msgid "Document decisions require accept, edit, or reject"
+msgstr "Decyzje o dokumencie wymagają accept, edit lub reject"
+
+#: documents/service.py
+msgid "Document pages do not match frozen source pages"
+msgstr "Strony dokumentu nie zgadzają się z utrwalonymi stronami źródłowymi"
+
+#: documents/service.py
+msgid "Document processing provenance is invalid"
+msgstr "Dane o pochodzeniu przetwarzania dokumentu są nieprawidłowe"
+
+#: documents/service.py
+msgid "Document proposal not found"
+msgstr "Nie znaleziono propozycji dokumentu"
+
+#: documents/service.py
+msgid "Document source evidence changed"
+msgstr "Materiały źródłowe dokumentu się zmieniły"
+
+#: documents/service.py
+msgid "Document source has too many pages"
+msgstr "Źródło dokumentu ma zbyt wiele stron"
+
+#: documents/service.py
+msgid "Document source manifest does not match original evidence"
+msgstr "Manifest źródła dokumentu nie zgadza się z oryginalnymi materiałami"
+
+#: documents/service.py
+msgid "Document source page count is invalid"
+msgstr "Liczba stron źródła dokumentu jest nieprawidłowa"
+
+#: documents/service.py
+msgid "Document source pages are out of order"
+msgstr "Strony źródła dokumentu są w złej kolejności"
+
+#: documents/service.py
+msgid "Image source page identity is invalid"
+msgstr "Identyfikator strony ze zdjęcia źródłowego jest nieprawidłowy"
+
+#: documents/service.py
+msgid "Model pages are out of source order"
+msgstr "Strony z modelu są w innej kolejności niż w źródle"
+
+#: documents/service.py
+msgid "PDF source must begin at page one"
+msgstr "Źródło PDF musi zaczynać się od strony pierwszej"
+
+#: documents/service.py
+msgid "PDF source page identity is invalid"
+msgstr "Identyfikator strony źródła PDF jest nieprawidłowy"
+
+#: documents/service.py
+msgid "PDF source pages are not contiguous"
+msgstr "Strony źródła PDF nie następują kolejno po sobie"
+
+#: documents/service.py
+msgid "Processing run already has a different document revision"
+msgstr "Przebieg przetwarzania ma już inną wersję dokumentu"
+
+#: documents/service.py
+msgid "Source document revision not found"
+msgstr "Nie znaleziono wersji dokumentu źródłowego"
+
+#: domain/category_packs.py
+msgid "Choose another pack or migrate the legacy Category outside this import."
+msgstr "Wybierz inny zestaw albo przenieś dawną kategorię poza tym importem."
+
+#: domain/category_packs.py
+msgid "Rename, reparent, or archive the colliding sibling Category before importing."
+msgstr "Przed importem zmień nazwę kolidującej kategorii na tym samym poziomie, przenieś ją albo zarchiwizuj."
+
+#: domain/category_packs.py
+msgid "Resolve the Category using this pack's deterministic identifier before importing."
+msgstr "Przed importem rozwiąż problem z kategorią, która używa stałego identyfikatora z tego zestawu."
+
+#: domain/category_packs.py
+msgid "Restore or create an active governed parent Category with the required stable key."
+msgstr "Przywróć lub utwórz aktywną kategorię nadrzędną z wymaganym stałym kluczem."
+
+#: domain/category_packs.py
+msgid "Restore or rename the archived Category before importing this pack."
+msgstr "Przed importem tego zestawu przywróć zarchiwizowaną kategorię albo zmień jej nazwę."
+
+#: domain/category_packs.py
+msgid "Restore the pack Category's original name and parent, or resolve it manually before importing."
+msgstr "Przed importem przywróć pierwotną nazwę i miejsce kategorii z zestawu albo rozwiąż to ręcznie."
+
+#: domain/loan_commands.py
+msgid "The return date is before the day it was lent"
+msgstr "Termin zwrotu jest wcześniejszy niż dzień pożyczenia"
+
+#: domain/loan_commands.py
+msgid "Who has it and the dates are one loan. Use lend to change who has it, or return when it is back"
+msgstr "Informacja, kto to ma, i daty tworzą jedno pożyczenie. Aby zmienić, kto to ma, użyj lend, a gdy rzecz wróci, użyj return"
+
+#: domain/node_commands.py
+msgid "A record needs a non-blank name"
+msgstr "Wpis musi mieć niepustą nazwę"
+
+#: domain/node_commands.py
+msgid "A room or another fixed place has no parts; create the record there"
+msgstr "Pokój ani inne stałe miejsce nie ma części; utwórz wpis w tym miejscu"
+
+#: domain/node_commands.py
+msgid "A room or another fixed place has no parts; move the record there instead"
+msgstr "Pokój ani inne stałe miejsce nie ma części; zamiast tego przenieś tam wpis"
+
+#: domain/node_commands.py
+msgid "A room or another fixed place has no parts; take them out first"
+msgstr "Pokój ani inne stałe miejsce nie ma części; najpierw wyjmij je z tego wpisu"
+
+#: domain/node_commands.py
+msgid "A tag is required"
+msgstr "Wymagany jest tag"
+
+#: domain/node_commands.py
+msgid "Archived collections cannot be assigned"
+msgstr "Nie można przypisywać zarchiwizowanych kolekcji"
+
+#: domain/node_commands.py
+msgid "Books and documents change kind through review"
+msgstr "Rodzaj książek i dokumentów zmienia się przez sprawdzenie propozycji"
+
+#: domain/node_commands.py
+msgid "Collection is missing or belongs to another workspace"
+msgstr "Brakuje kolekcji albo należy ona do innej przestrzeni"
+
+#: domain/node_commands.py
+msgid "Destination is not a container; promote it first or pass promote_destination"
+msgstr "Miejsce docelowe nie jest pojemnikiem; najpierw zrób z niego pojemnik albo przekaż promote_destination"
+
+#: domain/node_commands.py
+msgid "Its parts were archived with it; restore it and take them out first"
+msgstr "Części zarchiwizowano razem z wpisem; najpierw przywróć wpis i wyjmij z niego części"
+
+#: domain/node_commands.py
+msgid "Only a record without live children can be deleted"
+msgstr "Usunąć można tylko wpis, który nie zawiera innych, nieusuniętych wpisów"
+
+#: domain/node_commands.py
+msgid "Parent is not a container; promote it first or pass promote_parent"
+msgstr "Wpis nadrzędny nie jest pojemnikiem; najpierw zrób z niego pojemnik albo przekaż promote_parent"
+
+#: domain/node_commands.py
+msgid "Restore the record before making it a part"
+msgstr "Przywróć wpis, zanim zrobisz z niego część"
+
+#: domain/node_commands.py
+msgid "Say what the record becomes a part of"
+msgstr "Wskaż, czego częścią ma być wpis"
+
+#: domain/node_commands.py
+msgid "The destination record is archived"
+msgstr "Wpis docelowy jest zarchiwizowany"
+
+#: domain/node_commands.py
+msgid "The destination record is deleted"
+msgstr "Wpis docelowy jest usunięty"
+
+#: domain/node_commands.py
+msgid "The parent record is archived"
+msgstr "Wpis nadrzędny jest zarchiwizowany"
+
+#: domain/node_commands.py
+msgid "The parent record is deleted"
+msgstr "Wpis nadrzędny jest usunięty"
+
+#: domain/node_commands.py
+msgid "The record deletion grace period has expired"
+msgstr "Minął czas na przywrócenie usuniętego wpisu"
+
+#: domain/node_commands.py
+msgid "The record has no active label"
+msgstr "Wpis nie ma aktywnej etykiety"
+
+#: domain/node_commands.py
+msgid "The record is already deleted"
+msgstr "Wpis jest już usunięty"
+
+#: domain/node_commands.py
+msgid "The record is not deleted"
+msgstr "Wpis nie jest usunięty"
+
+#: domain/node_commands.py
+msgid "The record was permanently deleted"
+msgstr "Wpis został usunięty na zawsze"
+
+#: domain/node_commands.py
+msgid "The record's deletion state is inconsistent"
+msgstr "Stan usunięcia wpisu jest niespójny"
+
+#: domain/node_commands.py
+msgid "The record's deletion state is unavailable"
+msgstr "Stan usunięcia wpisu jest niedostępny"
+
+#: domain/node_commands.py
+msgid "the move would put a record inside itself"
+msgstr "to przeniesienie umieściłoby wpis w nim samym"
+
+#: domain/operations.py
+msgid "The matching request is still being processed"
+msgstr "Takie samo żądanie jest jeszcze przetwarzane"
+
+#: domain/operations.py
+msgid "This record was deleted for good."
+msgstr "Ten wpis usunięto na zawsze."
+
+#: domain/taxonomy.py
+msgid "Category is not active and governed"
+msgstr "Kategoria nie jest aktywną, zarządzaną kategorią"
+
+#: domain/taxonomy.py
+msgid "Category path is not an active governed category"
+msgstr "Ścieżka kategorii nie prowadzi do aktywnej, zarządzanej kategorii"
+
+#: exports/records_csv.py
+msgid "At most {max} properties are allowed"
+msgstr "Maksymalna dozwolona liczba właściwości: {max}"
+
+#: identity/accounts.py
+msgid "Account has no workspace memberships for operator audit"
+msgstr "Konto nie ma członkostwa w żadnej przestrzeni na potrzeby audytu operatora"
+
+#: identity/accounts.py
+msgid "Account is deleted"
+msgstr "Konto jest usunięte"
+
+#: identity/accounts.py
+msgid "Account selector is ambiguous"
+msgstr "Selektor konta jest niejednoznaczny"
+
+#: identity/accounts.py
+msgid "Local operator authority is required"
+msgstr "Wymagane uprawnienia lokalnego operatora"
+
+#: identity/accounts.py
+msgid "Workspace owners cannot be disabled"
+msgstr "Nie można wyłączyć konta właściciela przestrzeni"
+
+#: identity/accounts.py
+msgid "Workspace selector is ambiguous"
+msgstr "Selektor przestrzeni jest niejednoznaczny"
+
+#: identity/deletion.py
+msgid "Account is already deleted"
+msgstr "Konto jest już usunięte"
+
+#: identity/deletion.py
+msgid "Confirmation email does not match"
+msgstr "Adres e-mail wpisany dla potwierdzenia jest inny niż adres konta"
+
+#: identity/integrations/authorizations.py
+msgid "Authorization already decided"
+msgstr "O autoryzacji już zdecydowano"
+
+#: identity/integrations/authorizations.py
+msgid "Authorization not found"
+msgstr "Nie znaleziono autoryzacji"
+
+#: identity/integrations/authorizations.py
+msgid "Authorization request limit reached"
+msgstr "Osiągnięto limit żądań autoryzacji"
+
+#: identity/integrations/authorizations.py
+msgid "Invalid authorization request"
+msgstr "Nieprawidłowe żądanie autoryzacji"
+
+#: identity/integrations/authorizations.py identity/integrations/tokens.py
+msgid "Invalid integration lifetime"
+msgstr "Nieprawidłowy czas ważności integracji"
+
+#: identity/integrations/authorizations.py identity/integrations/tokens.py
+msgid "Invalid integration name"
+msgstr "Nieprawidłowa nazwa integracji"
+
+#: identity/integrations/authorizations.py
+msgid "Invalid workspace slug"
+msgstr "Nieprawidłowy identyfikator przestrzeni"
+
+#: identity/integrations/authorizations.py
+msgid "Poll again later"
+msgstr "Zapytaj ponownie później"
+
+#: identity/integrations/authorizations.py
+msgid "Requested workspace does not match"
+msgstr "Wskazana przestrzeń się nie zgadza"
+
+#: identity/integrations/tokens.py
+msgid "Integration credential limit reached"
+msgstr "Osiągnięto limit poświadczeń integracji"
+
+#: identity/members.py
+msgid "Account already exists"
+msgstr "Konto już istnieje"
+
+#: identity/members.py
+msgid "Only the owner can create administrators"
+msgstr "Tylko właściciel może tworzyć administratorów"
+
+#: identity/members.py
+msgid "Only the owner can manage administrators"
+msgstr "Tylko właściciel może zarządzać administratorami"
+
+#: identity/members.py
+msgid "Owner is immutable"
+msgstr "Właściciela nie można zmienić"
+
+#: identity/members.py
+msgid "This account belongs to another workspace and must change its own password"
+msgstr "To konto należy do innej przestrzeni; hasło musi zmienić osoba, która z niego korzysta"
+
+#: identity/members.py
+msgid "Workspace authority does not match the requested workspace"
+msgstr "Uprawnienia w przestrzeni nie dotyczą wskazanej przestrzeni"
+
+#: identity/members.py
+msgid "Workspace is inactive"
+msgstr "Przestrzeń jest nieaktywna"
+
+#: identity/models.py
+msgid "Password must be between 10 and 1024 characters"
+msgstr "Hasło musi mieć od 10 do 1024 znaków"
+
+#: identity/ownership.py
+msgid "Ownership can only be handed to an active administrator"
+msgstr "Własność można przekazać tylko aktywnemu administratorowi"
+
+#: identity/ownership.py
+msgid "The workspace has no active owner"
+msgstr "Przestrzeń nie ma aktywnego właściciela"
+
+#: identity/ownership.py
+msgid "This account already owns the workspace"
+msgstr "To konto jest już właścicielem przestrzeni"
+
+#: identity/ownership.py
+msgid "Workspace ownership changed; try again"
+msgstr "Właściciel przestrzeni się zmienił; spróbuj ponownie"
+
+#: imports/csv_file.py
+msgid "Row 1 is empty; the first row must be the column headings."
+msgstr "Wiersz 1 jest pusty; pierwszy wiersz musi zawierać nagłówki kolumn."
+
+#: imports/csv_file.py
+msgid "Row 2: the file has no data rows below the header."
+msgstr "Wiersz 2: plik nie ma wierszy z danymi pod nagłówkiem."
+
+#: imports/csv_file.py
+msgid "The delimiter must be a comma, a semicolon or a tab."
+msgstr "Separatorem musi być przecinek, średnik lub tabulator."
+
+#: imports/csv_file.py
+msgid "The file contains a NUL byte."
+msgstr "Plik zawiera bajt NUL."
+
+#: imports/csv_file.py
+msgid "The file is empty."
+msgstr "Plik jest pusty."
+
+#: imports/csv_file.py
+msgid "The file is not valid UTF-16 text."
+msgstr "Plik nie jest poprawnym tekstem UTF-16."
+
+#: imports/csv_file.py
+msgid "The file is not valid UTF-8 or Windows-1250 text."
+msgstr "Plik nie jest poprawnym tekstem UTF-8 ani Windows-1250."
+
+#: imports/csv_file.py
+msgid "The file is not valid UTF-8 text."
+msgstr "Plik nie jest poprawnym tekstem UTF-8."
+
+#: imports/csv_file.py
+msgid "Unsupported text encoding."
+msgstr "Nieobsługiwane kodowanie tekstu."
+
+#: media/derivatives.py
+msgid "Crop coordinates must be non-negative and dimensions positive"
+msgstr "Współrzędne kadru nie mogą być ujemne, a wymiary muszą być dodatnie"
+
+#: media/derivatives.py
+msgid "Crop coordinates must not exceed 1"
+msgstr "Współrzędne kadru nie mogą przekraczać 1"
+
+#: media/derivatives.py
+msgid "Crop exceeds the configured pixel limit"
+msgstr "Kadr przekracza ustawiony limit pikseli"
+
+#: media/derivatives.py
+msgid "Crop intent has unsupported fields"
+msgstr "Żądanie kadrowania ma nieobsługiwane pola"
+
+#: media/derivatives.py
+msgid "Crop rectangle must stay within the source image"
+msgstr "Prostokąt kadru musi mieścić się w zdjęciu źródłowym"
+
+#: media/derivatives.py
+msgid "Crop resolves outside the source image"
+msgstr "Kadr wychodzi poza zdjęcie źródłowe"
+
+#: media/derivatives.py
+msgid "Derived crop exceeds the configured byte limit"
+msgstr "Utworzony kadr przekracza ustawiony limit bajtów"
+
+#: media/derivatives.py
+msgid "Lineage crop intent is invalid"
+msgstr "Żądanie kadrowania z historii pochodzenia jest nieprawidłowe"
+
+#: media/derivatives.py
+msgid "The source image cannot be safely cropped"
+msgstr "Zdjęcia źródłowego nie można bezpiecznie przyciąć"
+
+#: media/derivatives.py
+msgid "The source image dimensions no longer match trusted metadata"
+msgstr "Wymiary zdjęcia źródłowego nie zgadzają się już z zaufanymi metadanymi"
+
+#: media/derivatives.py
+msgid "The source image exceeds the configured pixel limit"
+msgstr "Zdjęcie źródłowe przekracza ustawiony limit pikseli"
+
+#: media/derivatives.py
+msgid "The source image format cannot be cropped"
+msgstr "Zdjęcia źródłowego w tym formacie nie można przyciąć"
+
+#: media/derivatives.py
+msgid "coordinate_space is unsupported"
+msgstr "coordinate_space nie jest obsługiwane"
+
+#: media/derivatives.py
+msgid "rect must contain x, y, width, and height"
+msgstr "rect musi zawierać x, y, width i height"
+
+#: media/derivatives.py
+msgid "source_media_id must be a UUID"
+msgstr "source_media_id musi być identyfikatorem UUID"
+
+#: media/derivatives.py
+msgid "source_media_id must be a canonical UUID"
+msgstr "source_media_id musi być kanonicznym identyfikatorem UUID"
+
+#: notifications/webhook.py
+msgid "A Gotify address needs a stored application token."
+msgstr "Adres Gotify wymaga zapisanego tokenu aplikacji."
+
+#: notifications/webhook.py
+msgid "A webhook channel needs an address and a format."
+msgstr "Kanał webhook wymaga adresu i formatu."
+
+#: notifications/webhook.py
+msgid "An ntfy address needs a topic as its last path segment."
+msgstr "Adres ntfy wymaga tematu jako ostatniego segmentu ścieżki."
+
+#: notifications/webhook.py
+msgid "This format does not accept a query string in its address."
+msgstr "Ten format nie przyjmuje w adresie ciągu zapytania."
+
+#: processing/passive_queue.py
+msgid "Passive packet has an invalid response schema"
+msgstr "Pakiet przetwarzania pasywnego ma nieprawidłowy schemat odpowiedzi"
+
+#: processing/passive_queue.py
+msgid "Passive result was already submitted with a different claim or result"
+msgstr "Wynik przetwarzania pasywnego przesłano już z innym przydziałem lub inną treścią"
+
+#: processing/passive_queue.py
+msgid "Passive work claim expired or was superseded"
+msgstr "Przydział pracy w przetwarzaniu pasywnym wygasł lub został zastąpiony"
+
+#: processing/passive_queue.py
+msgid "Processing run cancellation was requested"
+msgstr "Poproszono o anulowanie tego przebiegu przetwarzania"
+
+#: processing/passive_queue.py
+msgid "Processing run is no longer waiting for passive work"
+msgstr "Ten przebieg przetwarzania nie czeka już na przetwarzanie pasywne"
+
+#: processing/passive_queue.py
+msgid "Processing stage is no longer waiting for passive work"
+msgstr "Ten etap przetwarzania nie czeka już na przetwarzanie pasywne"
+
+#: processing/passive_queue.py
+msgid "Result exceeds the 1 MiB limit"
+msgstr "Wynik przekracza limit 1 MiB"
+
+#: processing/passive_queue.py
+msgid "Result must be a JSON object with finite JSON values"
+msgstr "Wynik musi być obiektem JSON ze skończonymi wartościami JSON"
+
+#: processing/scheduling.py
+msgid "Capture-default profile “{name}” has no active revision. An administrator must activate a revision before capture can use it."
+msgstr "Domyślny profil przetwarzania ujęć „{name}” nie ma aktywnej wersji. Zanim będzie można go używać do ujęć, administrator musi aktywować którąś wersję."
+
+#: processing/scheduling.py
+msgid "The selected processing profile revision is not active"
+msgstr "Wybrana wersja profilu przetwarzania nie jest aktywna"
+
+#: search/property_filters.py
+msgid "At most 12 property filters are allowed"
+msgstr "Można użyć najwyżej 12 filtrów właściwości"
+
+#: search/property_filters.py
+msgid "Duplicate property filter key and operator"
+msgstr "Powtórzony klucz i operator filtra właściwości"
+
+#: search/property_filters.py
+msgid "property_filters contains an invalid filter"
+msgstr "property_filters zawiera nieprawidłowy filtr"
+
+#: search/property_filters.py
+msgid "property_filters must be a JSON array"
+msgstr "property_filters musi być tablicą JSON"
+
+#: search/property_filters.py
+msgid "property_filters must be at most 8192 characters"
+msgstr "property_filters może mieć najwyżej 8192 znaki"
+
+#: search/property_filters.py
+msgid "tag must be nonblank and at most 200 characters"
+msgstr "tag nie może być pusty i może mieć najwyżej 200 znaków"
+
+#: tools/gateway.py
+msgid "That tool execution idempotency key is already in use"
+msgstr "Ten klucz idempotencji wykonania narzędzia jest już zajęty"
+
+#: tools/gateway.py
+msgid "The active policy does not grant this tool"
+msgstr "Aktywne zasady nie dają dostępu do tego narzędzia"
+
+#: tools/gateway.py
+msgid "The active policy does not permit this automatic sensitive query"
+msgstr "Aktywne zasady nie pozwalają na to automatyczne zapytanie z danymi wrażliwymi"
+
+#: tools/gateway.py
+msgid "The granted tool connection uses an incompatible adapter"
+msgstr "Przyznane połączenie narzędzia używa niezgodnego adaptera"
+
+#: tools/gateway.py
+msgid "The guarded tool execution failed"
+msgstr "Zabezpieczone wykonanie narzędzia się nie powiodło"
+
+#: tools/gateway.py
+msgid "The stage tool cost budget is exhausted"
+msgstr "Budżet kosztów narzędzi dla etapu został wyczerpany"
+
+#: tools/gateway.py
+msgid "The stage tool-call budget is exhausted"
+msgstr "Limit wywołań narzędzi dla etapu został wyczerpany"
+
+#: tools/gateway.py
+msgid "The tool connection has no enforceable per-call cost estimate"
+msgstr "Połączenie narzędzia nie ma szacunku kosztu wywołania, który można wyegzekwować"
+
+#: tools/gateway.py
+msgid "The tool connection is not active"
+msgstr "Połączenie narzędzia nie jest aktywne"
+
+#: tools/gateway.py
+msgid "The tool connection request-rate limit is exhausted"
+msgstr "Limit częstotliwości żądań połączenia narzędzia został wyczerpany"
+
+#: tools/gateway.py
+msgid "The tool is not allowed in this execution context"
+msgstr "Tego narzędzia nie wolno używać w tym kontekście"
+
+#: tools/gateway.py
+msgid "Tool input too large"
+msgstr "Zbyt duże dane wejściowe narzędzia"
+
+#: tools/url_policy.py
+msgid "Ambiguous numeric hostnames are not allowed."
+msgstr "Niejednoznaczne liczbowe nazwy hostów są niedozwolone."
+
+#: tools/url_policy.py
+msgid "Credentials in URLs are not allowed."
+msgstr "Dane logowania w adresach URL są niedozwolone."
+
+#: tools/url_policy.py
+msgid "Hostname is not allowed by this tool policy."
+msgstr "Zasady tego narzędzia nie pozwalają na tę nazwę hosta."
+
+#: tools/url_policy.py
+msgid "Local hostnames are not allowed."
+msgstr "Lokalne nazwy hostów są niedozwolone."
+
+#: tools/url_policy.py
+msgid "Non-public IP addresses are not allowed."
+msgstr "Niepubliczne adresy IP są niedozwolone."
+
+#: tools/url_policy.py
+msgid "Only HTTP and HTTPS addresses are allowed."
+msgstr "Dozwolone są tylko adresy HTTP i HTTPS."
+
+#: tools/url_policy.py
+msgid "Only HTTPS URLs are allowed."
+msgstr "Dozwolone są tylko adresy URL HTTPS."
+
+#: tools/url_policy.py
+msgid "Only the default HTTPS port is allowed."
+msgstr "Dozwolony jest tylko domyślny port HTTPS."
+
+#: tools/url_policy.py
+msgid "Plain HTTP is allowed only for a host or network the operator permits."
+msgstr "Zwykły HTTP jest dozwolony tylko dla hosta lub sieci, na które pozwala operator."
+
+#: tools/url_policy.py
+msgid "URL contains an invalid port."
+msgstr "Adres URL zawiera nieprawidłowy port."
+
+#: tools/url_policy.py
+msgid "URL exceeds the maximum length."
+msgstr "Adres URL przekracza maksymalną długość."
+
+#: tools/url_policy.py
+msgid "URL hostname is invalid."
+msgstr "Nazwa hosta w adresie URL jest nieprawidłowa."
+
+#: tools/url_policy.py
+msgid "URL is malformed."
+msgstr "Adres URL jest błędnie zbudowany."
+
+#: tools/url_policy.py
+msgid "URL must include a hostname."
+msgstr "Adres URL musi zawierać nazwę hosta."
+

@@ -1,0 +1,1714 @@
+#!/usr/bin/env bash
+# Pandary's private field-alpha distributor.  This is intentionally a separate
+# command from pandaryctl: it accepts only local-key Cosign trust and never
+# changes the production controller's GitHub tag-workflow verifier.
+set -Eeuo pipefail
+umask 077
+# Most controller state below is consumed by functions sourced from the shared
+# lifecycle core, which ShellCheck cannot follow through a runtime path.
+# shellcheck disable=SC2030,SC2031,SC2034
+
+readonly DEV_PROGRAM="pandary-devctl"
+readonly DEFAULT_DEV_CONTROL_LINK="/usr/local/sbin/pandary-devctl"
+
+DEV_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/$(basename "${BASH_SOURCE[0]}")"
+DEV_SOURCE_DIR="$(dirname "$DEV_SELF")"
+DEV_SOURCE_PRODUCTION_DIR="$DEV_SOURCE_DIR/../production"
+DEV_CONTROL_LINK="${PANDARY_DEVELOPMENT_CONTROL_LINK:-$DEFAULT_DEV_CONTROL_LINK}"
+# Backups kept after a successful upgrade, counting the one that upgrade just
+# took.  A positive integer, or "off" to keep everything.  Production has no
+# retention concept; this applies to development upgrades only.
+readonly DEFAULT_DEV_BACKUP_RETENTION=2
+DEV_BACKUP_RETENTION="${PANDARY_DEVELOPMENT_BACKUP_RETENTION:-$DEFAULT_DEV_BACKUP_RETENTION}"
+# The exact name backup_impl gives a recovery set.  Nothing else under the
+# backup root is ever considered for removal.
+readonly DEV_BACKUP_NAME_PATTERN='^[0-9]{8}T[0-9]{6}-[0-9]+Z$'
+DEV_MANIFEST=""
+DEV_MANIFEST_SHA256=""
+DEV_PUBLIC_KEY=""
+DEV_DISTRIBUTION_ARCHIVE=""
+DEV_CHECKSUMS=""
+DEV_MANIFEST_BUNDLE=""
+DEV_CHECKSUMS_BUNDLE=""
+DEV_EXPECTED_MANIFEST_NAME=""
+DEV_EXPECTED_ARCHIVE_NAME=""
+DEV_ARTIFACT_SNAPSHOT_ROOT=""
+DEV_VERIFIED_ROOT=""
+DEV_VERIFIED_PRODUCTION_BUNDLE=""
+DEV_VERIFIED_DEVCTL=""
+DEV_RECOVER_DEVELOPMENT_SIGNING_KEY=0
+DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256=""
+DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256=""
+DEV_RECOVERY_EXIT_GUARD=0
+DEV_RESTORE_SAFE_ROOT=""
+DEV_RESTORE_SAFE_RUNTIME=""
+DEV_RESTORE_SAFE_INSTALL=""
+DEV_RESTORE_JOURNAL_SNAPSHOT=""
+DEV_PASSED_ARGUMENTS=()
+DEV_KEEP_BACKUPS_FLAG=0
+
+# A packaged controller is started from deploy/development.  The installed
+# controller instead sources the immutable controller in the active release,
+# allowing a development upgrade to move both together without copying the
+# production lifecycle implementation.
+if [[ -f "$DEV_SOURCE_PRODUCTION_DIR/pandaryctl" ]]; then
+  # shellcheck source=/dev/null
+  source "$DEV_SOURCE_PRODUCTION_DIR/pandaryctl"
+else
+  dev_installed_root="${PANDARY_INSTALL_ROOT:-/opt/pandary}"
+  [[ -f "$dev_installed_root/current/pandaryctl" ]] || {
+    printf '%s: cannot locate the development lifecycle core\n' "$DEV_PROGRAM" >&2
+    exit 1
+  }
+  # shellcheck source=/dev/null
+  source "$dev_installed_root/current/pandaryctl"
+  DEV_SOURCE_PRODUCTION_DIR="$dev_installed_root/current"
+fi
+
+pandaryctl_enable_development_mode
+
+dev_die() { die "$*"; }
+
+dev_usage() {
+  cat <<'EOF'
+Usage:
+  sudo pandary-devctl preflight [--public-origin URL] [--tls-mode internal|external]
+  sudo pandary-devctl install --manifest FILE --manifest-sha256 HEX \
+    --cosign-public-key FILE --distribution-archive FILE \
+    [--public-origin URL] [--tls-mode internal|external] [--disable-discovery]
+  sudo pandary-devctl upgrade --manifest FILE --manifest-sha256 HEX \
+    --cosign-public-key FILE --distribution-archive FILE [--keep-backups N|off]
+  sudo pandary-devctl prune-backups [--keep-backups N|off] [--dry-run]
+  sudo pandary-devctl upgrade --recover-development-signing-key \
+    --confirm-instance-id UUID --confirm-old-public-key-sha256 HEX \
+    --confirm-new-public-key-sha256 HEX --manifest FILE --manifest-sha256 HEX \
+    --cosign-public-key FILE --distribution-archive FILE
+  sudo pandary-devctl status|doctor|repair|backup|restore|rollback|logs|uninstall ...
+  sudo pandary-devctl users list|create|reset-password|reset-second-factor|disable|enable|delete [user options]
+  sudo pandary-devctl workspaces transfer-ownership WORKSPACE_SLUG_OR_ID ACCOUNT_EMAIL_OR_ID
+  sudo pandary-devctl mail test ADDRESS
+
+This is private development infrastructure, not a production release command.
+It requires a caller-supplied local Cosign public key, verifies signed immutable
+linux/amd64 development artifacts before persistent host mutation, and records
+development trust state for later lifecycle operations.  Keep the registry named
+by the manifest available: repair, upgrade, and restore pull its exact digests.
+Changing a development signing key is deliberately a separate, explicitly
+confirmed recovery transaction.  A normal upgrade always rejects a changed key.
+
+After an upgrade succeeds, only the newest N backups under /var/backups/pandary
+are kept (default 2, including the one the upgrade just took); older ones are
+removed.  N comes from --keep-backups or PANDARY_DEVELOPMENT_BACKUP_RETENTION;
+"off" keeps everything.  prune-backups applies the same policy on demand, and
+with --dry-run only reports what it would remove.
+EOF
+}
+
+dev_validate_backup_retention() {
+  [[ "$1" =~ ^([1-9][0-9]{0,3}|off)$ ]] || \
+    dev_die "backup retention must be a positive integer or off, not: $1"
+}
+
+# Keep the newest DEV_BACKUP_RETENTION recovery sets under $BACKUP_ROOT and
+# remove the rest.  $1 is the basename of the backup this run just took and
+# restore-tested; it is always kept and counts towards the limit.  With no $1
+# (the standalone command) nothing is pinned, so the caller must already have
+# checked that the newest set is sound.  Only real directories whose names match
+# the backup naming pattern are considered: anything else in the root, including
+# symlinks and the transient restore scratch files, is left untouched.  Honours
+# DRY_RUN by reporting what would go.  A removal failure is reported and skipped;
+# it never fails the caller.
+dev_prune_backups() {
+  local current="${1:-}" limit="$DEV_BACKUP_RETENTION"
+  local name path size verb=removed reclaimed=0 kept=0 removed=0 failed=0 seen_current=0
+  local -a candidates=() keep=() doomed=()
+  # Already checked when the arguments were parsed; never die after an upgrade.
+  [[ "$limit" =~ ^([1-9][0-9]{0,3}|off)$ ]] || {
+    note "backup retention skipped: invalid limit: $limit"
+    return 1
+  }
+  (( DRY_RUN )) && verb="would remove"
+  if [[ "$limit" == off ]]; then
+    note "backup retention is off; every backup under $BACKUP_ROOT is kept"
+    return 0
+  fi
+  [[ -d "$BACKUP_ROOT" && ! -L "$BACKUP_ROOT" ]] || {
+    note "backup retention skipped: $BACKUP_ROOT is not a plain directory"
+    return 0
+  }
+  # find -type d does not match symlinks.  Names have a fixed-width timestamp
+  # and nanosecond stamp, so a bytewise reverse sort is newest first.
+  while IFS= read -r -d '' name; do
+    [[ "$name" =~ $DEV_BACKUP_NAME_PATTERN ]] || continue
+    [[ "$name" == "$current" ]] && seen_current=1
+    candidates+=("$name")
+  done < <(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\0' | LC_ALL=C sort -rz)
+  if [[ -n "$current" && "$seen_current" -eq 0 ]]; then
+    note "backup retention skipped: the backup just taken ($current) is not under $BACKUP_ROOT"
+    return 0
+  fi
+  if [[ -n "$current" ]]; then
+    keep+=("$current")
+    kept=1
+  fi
+  for name in "${candidates[@]}"; do
+    [[ "$name" == "$current" ]] && continue
+    if (( kept < limit )); then
+      keep+=("$name")
+      kept=$(( kept + 1 ))
+    else
+      doomed+=("$name")
+    fi
+  done
+  for name in "${doomed[@]}"; do
+    path="$BACKUP_ROOT/$name"
+    size="$(du -sb -- "$path" 2>/dev/null | cut -f1)" || size=0
+    [[ "$size" =~ ^[0-9]+$ ]] || size=0
+    if (( DRY_RUN )); then
+      note "+ would remove old backup $path ($(( size / 1048576 )) MiB)"
+      removed=$(( removed + 1 ))
+      reclaimed=$(( reclaimed + size ))
+      continue
+    fi
+    # Re-check immediately before deleting: still a real directory, not a link.
+    if [[ -d "$path" && ! -L "$path" ]] && rm -rf -- "$path"; then
+      note "removed old backup $path ($(( size / 1048576 )) MiB)"
+      removed=$(( removed + 1 ))
+      reclaimed=$(( reclaimed + size ))
+    else
+      note "could not remove old backup $path; leaving it in place"
+      failed=$(( failed + 1 ))
+    fi
+  done
+  note "backup retention (keep $limit): kept ${#keep[@]}, $verb $removed ($(( reclaimed / 1048576 )) MiB), failed $failed"
+  for name in "${keep[@]}"; do note "kept backup $BACKUP_ROOT/$name"; done
+}
+
+# Standalone retention: the same policy outside an upgrade.  Nothing is pinned,
+# so the newest set must verify before anything older is removed; a dry run only
+# reports and skips that read.
+dev_prune_backups_command() {
+  require_root
+  ensure_conventional_paths
+  validate_state_roots
+  take_lock
+  local newest
+  newest="$(find "$BACKUP_ROOT" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | \
+    grep -E "$DEV_BACKUP_NAME_PATTERN" | LC_ALL=C sort | tail -n 1 || true)"
+  [[ -n "$newest" ]] || { note "no backups under $BACKUP_ROOT; nothing to do"; return 0; }
+  if (( ! DRY_RUN )) && [[ "$DEV_BACKUP_RETENTION" != off ]]; then
+    validate_backup "$BACKUP_ROOT/$newest"
+  fi
+  dev_prune_backups
+}
+
+dev_require_regular_file() {
+  local path="$1" description="$2"
+  [[ -f "$path" && ! -L "$path" ]] || dev_die "$description is missing or unsafe"
+}
+
+dev_require_public_key() {
+  dev_require_regular_file "$DEV_PUBLIC_KEY" "development Cosign public key"
+  [[ "$(stat -c '%u:%a' "$DEV_PUBLIC_KEY")" =~ ^[0-9]+:(400|444|600|644)$ ]] || \
+    dev_die "development Cosign public key has an unsafe mode"
+}
+
+dev_expected_artifact_paths() {
+  local manifest_name base archive_name
+  manifest_name="${DEV_MANIFEST##*/}"
+  [[ "$manifest_name" =~ ^pandary-development-([0-9a-f]{40})\.manifest\.json$ ]] || \
+    dev_die "development manifest filename must identify one exact lowercase commit"
+  base="${DEV_MANIFEST%.manifest.json}"
+  archive_name="${base##*/}.tar.gz"
+  DEV_CHECKSUMS="${base}.SHA256SUMS"
+  DEV_MANIFEST_BUNDLE="${DEV_MANIFEST}.bundle"
+  DEV_CHECKSUMS_BUNDLE="${DEV_CHECKSUMS}.bundle"
+  DEV_EXPECTED_MANIFEST_NAME="$manifest_name"
+  DEV_EXPECTED_ARCHIVE_NAME="$archive_name"
+}
+
+dev_snapshot_caller_artifacts() {
+  local snapshot_root
+  dev_require_regular_file "$DEV_MANIFEST" "development manifest"
+  dev_require_regular_file "$DEV_DISTRIBUTION_ARCHIVE" "development distribution archive"
+  dev_require_regular_file "$DEV_MANIFEST_BUNDLE" "development manifest signature bundle"
+  dev_require_regular_file "$DEV_CHECKSUMS" "development checksum list"
+  dev_require_regular_file "$DEV_CHECKSUMS_BUNDLE" "development checksum signature bundle"
+  dev_require_public_key
+  [[ "${DEV_DISTRIBUTION_ARCHIVE##*/}" == "$DEV_EXPECTED_ARCHIVE_NAME" ]] || \
+    dev_die "development distribution archive does not match the manifest commit"
+
+  # The caller controls these paths.  Take one private, non-persistent copy of
+  # every trust input before any signature or checksum is evaluated, then never
+  # reopen a caller path.  A replacement during copying is harmless: the copied
+  # set is jointly reverified below before it can reach host state.
+  snapshot_root="$(mktemp -d)"
+  DEV_ARTIFACT_SNAPSHOT_ROOT="$snapshot_root"
+  cp -- "$DEV_MANIFEST" "$snapshot_root/manifest.json"
+  cp -- "$DEV_DISTRIBUTION_ARCHIVE" "$snapshot_root/distribution.tar.gz"
+  cp -- "$DEV_MANIFEST_BUNDLE" "$snapshot_root/manifest.json.bundle"
+  cp -- "$DEV_CHECKSUMS" "$snapshot_root/SHA256SUMS"
+  cp -- "$DEV_CHECKSUMS_BUNDLE" "$snapshot_root/SHA256SUMS.bundle"
+  cp -- "$DEV_PUBLIC_KEY" "$snapshot_root/cosign.pub"
+  chmod 0600 "$snapshot_root"/*
+
+  DEV_MANIFEST="$snapshot_root/manifest.json"
+  DEV_DISTRIBUTION_ARCHIVE="$snapshot_root/distribution.tar.gz"
+  DEV_MANIFEST_BUNDLE="$snapshot_root/manifest.json.bundle"
+  DEV_CHECKSUMS="$snapshot_root/SHA256SUMS"
+  DEV_CHECKSUMS_BUNDLE="$snapshot_root/SHA256SUMS.bundle"
+  DEV_PUBLIC_KEY="$snapshot_root/cosign.pub"
+}
+
+dev_validate_manifest_shape() {
+  python3 - "$DEV_MANIFEST" "$DEV_MANIFEST_SHA256" "$DEV_EXPECTED_MANIFEST_NAME" "$DEV_EXPECTED_ARCHIVE_NAME" <<'PY'
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+manifest_path = Path(sys.argv[1])
+expected_digest = sys.argv[2].lower()
+expected_manifest = sys.argv[3]
+expected_archive = sys.argv[4]
+expected_repository = "lukaszliniewicz/pandary"
+image_pattern = re.compile(r"[a-z0-9][a-z0-9./:_-]*@sha256:[0-9a-f]{64}")
+
+
+def object_without_duplicates(pairs: list[tuple[object, object]]) -> dict[object, object]:
+    result: dict[object, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+try:
+    raw = manifest_path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_digest:
+        raise ValueError("manifest digest")
+    document = json.loads(raw, object_pairs_hook=object_without_duplicates)
+    required = {"schemaVersion", "distributionMode", "releaseVersion", "platforms", "provenance", "source", "images"}
+    if not isinstance(document, dict) or set(document) != required:
+        raise ValueError("manifest keys")
+    if (
+        document["schemaVersion"] != 1
+        or document["distributionMode"] != "development"
+        or document["platforms"] != ["linux/amd64"]
+    ):
+        raise ValueError("schema or platform")
+    version = document["releaseVersion"]
+    if not isinstance(version, str) or re.fullmatch(r"v0\.0\.0-dev\.[0-9a-f]{40}", version) is None:
+        raise ValueError("version")
+    provenance = document["provenance"]
+    source = document["source"]
+    if (
+        not isinstance(provenance, dict)
+        or set(provenance) != {"repository"}
+        or provenance["repository"] != expected_repository
+        or not isinstance(source, dict)
+        or set(source) != {"commit"}
+        or not isinstance(source["commit"], str)
+        or re.fullmatch(r"[0-9a-f]{40}", source["commit"]) is None
+        or version.removeprefix("v0.0.0-dev.") != source["commit"]
+    ):
+        raise ValueError("source")
+    if expected_manifest != f"pandary-development-{source['commit']}.manifest.json":
+        raise ValueError("manifest filename")
+    images = document["images"]
+    if not isinstance(images, dict) or set(images) != {"api", "web", "postgres", "caddy", "valkey"}:
+        raise ValueError("images")
+    if any(not isinstance(value, str) or image_pattern.fullmatch(value) is None for value in images.values()):
+        raise ValueError("image digest")
+except Exception as error:
+    raise SystemExit(f"development manifest is invalid: {error}") from None
+PY
+}
+
+dev_verify_signed_artifacts() {
+  local manifest_digest
+  dev_require_regular_file "$DEV_MANIFEST" "development manifest"
+  dev_require_regular_file "$DEV_DISTRIBUTION_ARCHIVE" "development distribution archive"
+  dev_require_regular_file "$DEV_MANIFEST_BUNDLE" "development manifest signature bundle"
+  dev_require_regular_file "$DEV_CHECKSUMS" "development checksum list"
+  dev_require_regular_file "$DEV_CHECKSUMS_BUNDLE" "development checksum signature bundle"
+  dev_require_public_key
+  [[ "$DEV_MANIFEST_SHA256" =~ ^[0-9a-fA-F]{64}$ ]] || dev_die "development manifest SHA-256 is invalid"
+  manifest_digest="$(sha256sum "$DEV_MANIFEST" | awk '{print $1}')"
+  [[ "${manifest_digest,,}" == "${DEV_MANIFEST_SHA256,,}" ]] || dev_die "development manifest checksum mismatch"
+  cosign verify-blob --key "$DEV_PUBLIC_KEY" --bundle "$DEV_MANIFEST_BUNDLE" "$DEV_MANIFEST" >/dev/null
+  cosign verify-blob --key "$DEV_PUBLIC_KEY" --bundle "$DEV_CHECKSUMS_BUNDLE" "$DEV_CHECKSUMS" >/dev/null
+  python3 - "$DEV_CHECKSUMS" "$DEV_MANIFEST" "$DEV_DISTRIBUTION_ARCHIVE" "$DEV_EXPECTED_MANIFEST_NAME" "$DEV_EXPECTED_ARCHIVE_NAME" <<'PY'
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+checksum_path = Path(sys.argv[1])
+required = {sys.argv[4]: Path(sys.argv[2]), sys.argv[5]: Path(sys.argv[3])}
+seen: dict[str, str] = {}
+for line in checksum_path.read_text(encoding="ascii").splitlines():
+    match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]*)", line)
+    if match is None or match.group(2) in seen:
+        raise SystemExit("development checksum list is malformed")
+    seen[match.group(2)] = match.group(1)
+if set(seen) != set(required):
+    raise SystemExit("development checksum list does not cover exactly the manifest and archive")
+for name, path in required.items():
+    if hashlib.sha256(path.read_bytes()).hexdigest() != seen[name]:
+        raise SystemExit(f"development checksum mismatch: {name}")
+PY
+  dev_validate_manifest_shape
+  local image
+  for image in api web postgres; do
+    cosign verify --key "$DEV_PUBLIC_KEY" "$(manifest_value "$DEV_MANIFEST" "images.$image")" >/dev/null
+  done
+}
+
+dev_extract_verified_distribution() {
+  DEV_VERIFIED_ROOT="$(mktemp -d)"
+  python3 - "$DEV_DISTRIBUTION_ARCHIVE" "$DEV_VERIFIED_ROOT" "$DEV_EXPECTED_ARCHIVE_NAME" <<'PY'
+import re
+import stat
+import sys
+import tarfile
+from pathlib import Path, PurePosixPath
+
+archive = Path(sys.argv[1])
+destination = Path(sys.argv[2])
+expected_archive = sys.argv[3]
+commit = re.fullmatch(r"pandary-development-([0-9a-f]{40})\.tar\.gz", expected_archive)
+if commit is None:
+    raise SystemExit("development archive name is invalid")
+root_name = f"pandary-development-{commit.group(1)}"
+required = {
+    f"{root_name}/deploy/production/compose.yaml",
+    f"{root_name}/deploy/production/pandaryctl",
+    f"{root_name}/deploy/development/pandary-devctl",
+}
+
+with tarfile.open(archive, "r:gz") as source:
+    members = source.getmembers()
+    names: set[str] = set()
+    for member in members:
+        path = PurePosixPath(member.name.rstrip("/"))
+        if (
+            not member.name
+            or member.name.startswith("/")
+            or any(part in {"", ".", ".."} for part in path.parts)
+            or not path.parts
+            or path.parts[0] != root_name
+            or member.issym()
+            or member.islnk()
+            or member.isdev()
+            or member.isfifo()
+        ):
+            raise SystemExit("development distribution archive contains an unsafe member")
+        if member.isfile() and member.size > 16 * 1024 * 1024:
+            raise SystemExit("development distribution archive member is too large")
+        names.add(member.name.rstrip("/"))
+    if not required.issubset(names):
+        raise SystemExit("development distribution archive is incomplete")
+    source.extractall(destination, filter="data")
+PY
+  DEV_VERIFIED_PRODUCTION_BUNDLE="$DEV_VERIFIED_ROOT/${DEV_EXPECTED_ARCHIVE_NAME%.tar.gz}/deploy/production"
+  DEV_VERIFIED_DEVCTL="$DEV_VERIFIED_ROOT/${DEV_EXPECTED_ARCHIVE_NAME%.tar.gz}/deploy/development/pandary-devctl"
+  dev_require_regular_file "$DEV_VERIFIED_PRODUCTION_BUNDLE/pandaryctl" "verified development production controller"
+  dev_require_regular_file "$DEV_VERIFIED_PRODUCTION_BUNDLE/compose.yaml" "verified development Compose file"
+  dev_require_regular_file "$DEV_VERIFIED_DEVCTL" "verified development controller"
+  dev_require_regular_file "$DEV_SELF" "running development controller"
+  dev_require_regular_file "$DEV_SOURCE_PRODUCTION_DIR/pandaryctl" "running development lifecycle core"
+  cmp -s "$DEV_SELF" "$DEV_VERIFIED_DEVCTL" || dev_die "running development controller does not match the signed distribution"
+  cmp -s "$DEV_SOURCE_PRODUCTION_DIR/pandaryctl" "$DEV_VERIFIED_PRODUCTION_BUNDLE/pandaryctl" || \
+    dev_die "running development lifecycle core does not match the signed distribution"
+}
+
+dev_cleanup_verified_distribution() {
+  if [[ -n "$DEV_VERIFIED_ROOT" ]]; then
+    rm -rf -- "$DEV_VERIFIED_ROOT"
+    DEV_VERIFIED_ROOT=""
+  fi
+  if [[ -n "$DEV_ARTIFACT_SNAPSHOT_ROOT" ]]; then
+    rm -rf -- "$DEV_ARTIFACT_SNAPSHOT_ROOT"
+    DEV_ARTIFACT_SNAPSHOT_ROOT=""
+  fi
+}
+
+dev_release_trust_dir() {
+  local version="$1"
+  printf '%s/releases/%s/development-trust' "$INSTALL_ROOT" "$version"
+}
+
+dev_metadata_path() {
+  local version="$1"
+  printf '%s/development-trust/%s.json' "$CONFIG_DIR" "$version"
+}
+
+pandaryctl_runtime_env_extra_lines() {
+  local version="$2"
+  [[ "$version" =~ ^v0\.0\.0-dev\.[0-9a-f]{40}$ ]] || \
+    dev_die "development runtime requires a canonical exact-commit version"
+  printf 'PANDARY_DISTRIBUTION_MODE=development\n'
+  printf 'PANDARY_DEVELOPMENT_TRUST_FILE=%s\n' "$(dev_metadata_path "$version")"
+}
+
+dev_render_trust_metadata() {
+  local destination="$1" version="$2"
+  python3 - "$destination" "$version" "$DEV_MANIFEST" "$DEV_PUBLIC_KEY" <<'PY'
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+destination = Path(sys.argv[1])
+version = sys.argv[2]
+manifest_path = Path(sys.argv[3])
+public_key = Path(sys.argv[4])
+payload = json.loads(manifest_path.read_text(encoding="utf-8"))
+metadata = {
+    "schemaVersion": 1,
+    "distributionMode": "development",
+    "repository": "lukaszliniewicz/pandary",
+    "sourceCommit": payload["source"]["commit"],
+    "releaseVersion": version,
+    "platform": "linux/amd64",
+    "manifestSha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
+    "publicKeySha256": hashlib.sha256(public_key.read_bytes()).hexdigest(),
+}
+destination.write_text(
+    json.dumps(metadata, sort_keys=True, separators=(",", ":")) + "\n",
+    encoding="ascii",
+)
+PY
+}
+
+dev_verify_existing_trust_dir() {
+  local trust_dir="$1"
+  local source destination path
+  [[ -d "$trust_dir" && ! -L "$trust_dir" ]] || dev_die "development trust directory is unsafe"
+  for source in \
+    "$DEV_MANIFEST:manifest.json" \
+    "$DEV_MANIFEST_BUNDLE:manifest.json.bundle" \
+    "$DEV_CHECKSUMS:SHA256SUMS" \
+    "$DEV_CHECKSUMS_BUNDLE:SHA256SUMS.bundle"; do
+    destination="${source#*:}"
+    source="${source%%:*}"
+    path="$trust_dir/$destination"
+    dev_require_regular_file "$path" "existing development trust material"
+    cmp -s "$source" "$path" || dev_die "existing development trust material differs for this version"
+  done
+  while IFS= read -r path; do
+    case "$path" in
+      manifest.json|manifest.json.bundle|SHA256SUMS|SHA256SUMS.bundle) ;;
+      cosign.pub)
+        dev_require_regular_file "$trust_dir/cosign.pub" "existing versioned development Cosign public key"
+        [[ "$(stat -c '%a' "$trust_dir/cosign.pub")" == "644" ]] || \
+          dev_die "existing versioned development Cosign public key has an unsafe mode"
+        cmp -s "$DEV_PUBLIC_KEY" "$trust_dir/cosign.pub" || \
+          dev_die "existing versioned development Cosign public key differs for this version"
+        ;;
+      *) dev_die "existing development trust directory contains an unexpected entry" ;;
+    esac
+  done < <(find "$trust_dir" -mindepth 1 -maxdepth 1 -printf '%f\n')
+}
+
+dev_assert_installed_public_key_matches_candidate() {
+  local installed_key="$CONFIG_DIR/development-cosign.pub"
+  dev_require_regular_file "$installed_key" "installed development Cosign public key"
+  [[ "$(stat -c '%a' "$installed_key")" == "644" ]] || \
+    dev_die "installed development Cosign public key has an unsafe mode"
+  cmp -s "$DEV_PUBLIC_KEY" "$installed_key" || \
+    dev_die "development key rotation is not supported; the candidate key differs"
+}
+
+dev_public_key_sha256() {
+  local path="$1"
+  dev_require_regular_file "$path" "development Cosign public key"
+  sha256sum "$path" | awk '{print $1}'
+}
+
+dev_recovery_journal_path() {
+  printf '%s/development-signing-key-recovery.json' "$CONFIG_DIR"
+}
+
+dev_validate_recovery_confirmation() {
+  [[ "$CONFIRM_INSTANCE_ID" =~ ^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$ ]] || \
+    dev_die "--confirm-instance-id must be a canonical lowercase UUID for signing-key recovery"
+  [[ "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256" =~ ^[0-9a-f]{64}$ ]] || \
+    dev_die "--confirm-old-public-key-sha256 must be a lowercase SHA-256 digest"
+  [[ "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" =~ ^[0-9a-f]{64}$ ]] || \
+    dev_die "--confirm-new-public-key-sha256 must be a lowercase SHA-256 digest"
+  [[ "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256" != "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]] || \
+    dev_die "signing-key recovery requires different old and new public-key digests"
+}
+
+dev_validate_candidate_recovery_key() {
+  local candidate_hash
+  dev_require_public_key
+  candidate_hash="$(dev_public_key_sha256 "$DEV_PUBLIC_KEY")"
+  [[ "$candidate_hash" == "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]] || \
+    dev_die "candidate development Cosign public key does not match --confirm-new-public-key-sha256"
+}
+
+dev_validate_installed_recovery_state() {
+  local installed_key installed_hash
+  installed_key="$CONFIG_DIR/development-cosign.pub"
+  validate_runtime_files
+  load_runtime_context
+  [[ "$INSTALLATION_ID" == "$CONFIRM_INSTANCE_ID" ]] || \
+    dev_die "installed instance ID does not match --confirm-instance-id"
+  dev_require_regular_file "$installed_key" "installed development Cosign public key"
+  [[ "$(stat -c '%a' "$installed_key")" == "644" ]] || \
+    dev_die "installed development Cosign public key has an unsafe mode"
+  installed_hash="$(dev_public_key_sha256 "$installed_key")"
+  [[ "$installed_hash" == "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256" ]] || \
+    dev_die "installed development Cosign public key does not match --confirm-old-public-key-sha256"
+}
+
+dev_read_recovery_journal() {
+  local journal
+  journal="$(dev_recovery_journal_path)"
+  [[ -e "$journal" || -L "$journal" ]] || return 1
+  [[ -f "$journal" && ! -L "$journal" && "$(stat -c '%u:%a' "$journal")" == "0:600" ]] || \
+    dev_die "development signing-key recovery journal is unsafe"
+  python3 - "$journal" <<'PY'
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+try:
+    value = json.loads(Path(sys.argv[1]).read_text(encoding="ascii"), object_pairs_hook=unique)
+    expected = {
+        "backupBasename",
+        "instanceId",
+        "newPublicKeySha256",
+        "newReleaseVersion",
+        "oldPublicKeySha256",
+        "oldReleaseVersion",
+        "phase",
+        "schemaVersion",
+    }
+    if not isinstance(value, dict) or set(value) != expected or value["schemaVersion"] != 1:
+        raise ValueError("schema")
+    if not isinstance(value["backupBasename"], str) or re.fullmatch(r"[0-9]{8}T[0-9]{6}-[0-9]+Z", value["backupBasename"]) is None:
+        raise ValueError("backup basename")
+    if not isinstance(value["instanceId"], str) or re.fullmatch(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", value["instanceId"]) is None:
+        raise ValueError("instance ID")
+    for field in ("oldPublicKeySha256", "newPublicKeySha256"):
+        if not isinstance(value[field], str) or re.fullmatch(r"[0-9a-f]{64}", value[field]) is None:
+            raise ValueError("public-key digest")
+    if value["oldPublicKeySha256"] == value["newPublicKeySha256"]:
+        raise ValueError("identical public-key digests")
+    for field in ("oldReleaseVersion", "newReleaseVersion"):
+        if not isinstance(value[field], str) or re.fullmatch(r"v0\.0\.0-dev\.[0-9a-f]{40}", value[field]) is None:
+            raise ValueError("release version")
+    if value["oldReleaseVersion"] == value["newReleaseVersion"]:
+        raise ValueError("identical release versions")
+    if value["phase"] not in {"rollback", "restored", "committed"}:
+        raise ValueError("phase")
+except Exception as error:
+    raise SystemExit(f"development signing-key recovery journal is invalid: {error}") from None
+
+for field in (
+    "backupBasename",
+    "instanceId",
+    "oldPublicKeySha256",
+    "newPublicKeySha256",
+    "oldReleaseVersion",
+    "newReleaseVersion",
+    "phase",
+):
+    print(value[field])
+PY
+}
+
+dev_assert_no_unresolved_recovery_journal() {
+  local journal
+  journal="$(dev_recovery_journal_path)"
+  if [[ -e "$journal" || -L "$journal" ]]; then
+    dev_read_recovery_journal >/dev/null || true
+    dev_die "an unresolved development signing-key recovery journal exists; rerun the explicitly confirmed recovery command"
+  fi
+}
+
+dev_fsync_directory() {
+  python3 - "$1" <<'PY'
+import os
+import sys
+
+descriptor = os.open(sys.argv[1], os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+try:
+    os.fsync(descriptor)
+finally:
+    os.close(descriptor)
+PY
+}
+
+dev_write_recovery_journal() {
+  local backup_dir="$1" old_release="$2" new_release="$3" journal temporary
+  journal="$(dev_recovery_journal_path)"
+  [[ "${backup_dir##*/}" =~ ^[0-9]{8}T[0-9]{6}-[0-9]+Z$ && "$backup_dir" == "$BACKUP_ROOT/"* ]] || \
+    dev_die "recovery backup path is unsafe"
+  [[ ! -e "$journal" && ! -L "$journal" ]] || dev_die "development signing-key recovery journal already exists"
+  temporary="$(mktemp "$CONFIG_DIR/.development-signing-key-recovery.XXXXXX")"
+  chmod 0600 "$temporary"
+  python3 - "$temporary" "${backup_dir##*/}" "$CONFIRM_INSTANCE_ID" \
+    "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256" "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" "$old_release" "$new_release" <<'PY'
+import json
+import os
+import sys
+
+path = sys.argv[1]
+payload = {
+    "schemaVersion": 1,
+    "backupBasename": sys.argv[2],
+    "instanceId": sys.argv[3],
+    "oldPublicKeySha256": sys.argv[4],
+    "newPublicKeySha256": sys.argv[5],
+    "oldReleaseVersion": sys.argv[6],
+    "newReleaseVersion": sys.argv[7],
+    "phase": "rollback",
+}
+with open(path, "w", encoding="ascii") as handle:
+    handle.write(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+PY
+  mv -T "$temporary" "$journal"
+  dev_fsync_directory "$(dirname "$journal")"
+}
+
+dev_mark_recovery_committed() {
+  local journal temporary
+  journal="$(dev_recovery_journal_path)"
+  [[ -f "$journal" && ! -L "$journal" && "$(stat -c '%u:%a' "$journal")" == "0:600" ]] || \
+    dev_die "development signing-key recovery journal is unsafe"
+  temporary="$(mktemp "$CONFIG_DIR/.development-signing-key-recovery.XXXXXX")"
+  chmod 0600 "$temporary"
+  python3 - "$journal" "$temporary" <<'PY'
+import json
+import os
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+destination = Path(sys.argv[2])
+payload = json.loads(source.read_text(encoding="ascii"))
+if payload.get("phase") != "rollback":
+    raise SystemExit("development signing-key recovery journal cannot be committed from its current phase")
+payload["phase"] = "committed"
+with destination.open("w", encoding="ascii") as handle:
+    handle.write(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+PY
+  mv -T "$temporary" "$journal"
+  dev_fsync_directory "$(dirname "$journal")"
+}
+
+dev_mark_recovery_restored() {
+  local journal temporary
+  journal="$(dev_recovery_journal_path)"
+  [[ -f "$journal" && ! -L "$journal" && "$(stat -c '%u:%a' "$journal")" == "0:600" ]] || \
+    dev_die "development signing-key recovery journal is unsafe"
+  temporary="$(mktemp "$CONFIG_DIR/.development-signing-key-recovery.XXXXXX")"
+  chmod 0600 "$temporary"
+  python3 - "$journal" "$temporary" <<'PY'
+import json
+import os
+import sys
+from pathlib import Path
+
+source = Path(sys.argv[1])
+destination = Path(sys.argv[2])
+payload = json.loads(source.read_text(encoding="ascii"))
+if payload.get("phase") != "rollback":
+    raise SystemExit("development signing-key recovery journal cannot be marked restored from its current phase")
+payload["phase"] = "restored"
+with destination.open("w", encoding="ascii") as handle:
+    handle.write(json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n")
+    handle.flush()
+    os.fsync(handle.fileno())
+PY
+  mv -T "$temporary" "$journal"
+  dev_fsync_directory "$(dirname "$journal")"
+}
+
+dev_clear_recovery_journal() {
+  local journal
+  journal="$(dev_recovery_journal_path)"
+  # A paired backup predates journal creation.  Its successful config restore
+  # can therefore remove the journal atomically with the restored old state.
+  [[ -e "$journal" || -L "$journal" ]] || return
+  [[ -f "$journal" && ! -L "$journal" && "$(stat -c '%u:%a' "$journal")" == "0:600" ]] || \
+    dev_die "development signing-key recovery journal is unsafe"
+  rm -f -- "$journal"
+  dev_fsync_directory "$(dirname "$journal")"
+}
+
+dev_install_candidate_public_key() {
+  local destination temporary
+  destination="$CONFIG_DIR/development-cosign.pub"
+  [[ -d "$CONFIG_DIR" && ! -L "$CONFIG_DIR" ]] || dev_die "development configuration directory is unsafe"
+  temporary="$(mktemp "$CONFIG_DIR/.development-cosign.pub.XXXXXX")"
+  install -m 0644 "$DEV_PUBLIC_KEY" "$temporary"
+  mv -Tf "$temporary" "$destination"
+}
+
+dev_install_recovery_capable_controller() {
+  # This is the one deliberately pre-backup mutation in the recovery flow.
+  # The controller has already been signed/snapshotted/compared with the
+  # invoking recovery authority, but it is not yet selected as a release and
+  # cannot change runtime trust.  Including it in the immediately following
+  # paired backup guarantees a rollback leaves a controller that understands
+  # the durable recovery journal.
+  dev_install_controller
+}
+
+dev_stage_trust_state() {
+  local version="$1" trust_dir metadata metadata_dir temporary
+  [[ "$version" =~ ^v0\.0\.0-dev\.[0-9a-f]{40}$ ]] || \
+    dev_die "development trust requires a canonical exact-commit version"
+  trust_dir="$(dev_release_trust_dir "$version")"
+  metadata="$(dev_metadata_path "$version")"
+  metadata_dir="$(dirname "$metadata")"
+  if (( DRY_RUN )); then
+    note "+ stage root-owned development trust metadata, signed blobs, and public key for $version"
+    return
+  fi
+  if [[ -e "$CONFIG_DIR/development-cosign.pub" || -L "$CONFIG_DIR/development-cosign.pub" ]]; then
+    dev_assert_installed_public_key_matches_candidate
+  else
+    install -m 0644 "$DEV_PUBLIC_KEY" "$CONFIG_DIR/development-cosign.pub"
+  fi
+  if [[ -e "$trust_dir" || -L "$trust_dir" ]]; then
+    dev_verify_existing_trust_dir "$trust_dir"
+  else
+    install -d -m 0755 "$(release_dir "$version")"
+    temporary="$(mktemp -d "$(release_dir "$version")/.development-trust.XXXXXX")"
+    install -m 0644 "$DEV_MANIFEST" "$temporary/manifest.json"
+    install -m 0644 "$DEV_MANIFEST_BUNDLE" "$temporary/manifest.json.bundle"
+    install -m 0644 "$DEV_CHECKSUMS" "$temporary/SHA256SUMS"
+    install -m 0644 "$DEV_CHECKSUMS_BUNDLE" "$temporary/SHA256SUMS.bundle"
+    # New releases bind their key alongside their signed blobs.  The runtime
+    # validator continues to accept older selected releases without this file.
+    install -m 0644 "$DEV_PUBLIC_KEY" "$temporary/cosign.pub"
+    mv -T "$temporary" "$trust_dir"
+  fi
+  if [[ -e "$metadata_dir" || -L "$metadata_dir" ]]; then
+    [[ -d "$metadata_dir" && ! -L "$metadata_dir" ]] || \
+      dev_die "development trust metadata directory is unsafe"
+  else
+    install -d -m 0700 "$metadata_dir"
+  fi
+  temporary="$(mktemp "$metadata_dir/.${version}.XXXXXX")"
+  chmod 0600 "$temporary"
+  dev_render_trust_metadata "$temporary" "$version"
+  if [[ -e "$metadata" || -L "$metadata" ]]; then
+    dev_require_regular_file "$metadata" "existing development trust metadata"
+    [[ "$(stat -c '%a' "$metadata")" == "600" ]] || \
+      dev_die "existing development trust metadata has an unsafe mode"
+    cmp -s "$temporary" "$metadata" || \
+      dev_die "existing development trust metadata differs for this version"
+    rm -f -- "$temporary"
+  else
+    mv -T "$temporary" "$metadata"
+  fi
+}
+
+dev_install_controller() {
+  local destination temporary
+  destination="$INSTALL_ROOT/development/pandary-devctl"
+  if (( DRY_RUN )); then
+    note "+ install explicit development lifecycle command $DEV_CONTROL_LINK -> $destination"
+    return
+  fi
+  install -d -m 0755 "$INSTALL_ROOT/development"
+  temporary="$INSTALL_ROOT/development/.pandary-devctl.$$.tmp"
+  install -m 0755 "$DEV_VERIFIED_DEVCTL" "$temporary"
+  mv -Tf "$temporary" "$destination"
+  if [[ -L "$DEV_CONTROL_LINK" ]]; then
+    [[ "$(readlink "$DEV_CONTROL_LINK")" == "$destination" ]] || \
+      dev_die "existing development control link points somewhere unexpected"
+  elif [[ -e "$DEV_CONTROL_LINK" ]]; then
+    dev_die "refusing to replace an existing development control link"
+  else
+    install -d -m 0755 "$(dirname "$DEV_CONTROL_LINK")"
+    ln -s "$destination" "$DEV_CONTROL_LINK"
+  fi
+}
+
+dev_assert_control_link_is_usable() {
+  local destination="$INSTALL_ROOT/development/pandary-devctl"
+  if [[ -L "$DEV_CONTROL_LINK" ]]; then
+    [[ "$(readlink "$DEV_CONTROL_LINK")" == "$destination" ]] || \
+      dev_die "existing development control link points somewhere unexpected"
+  else
+    [[ ! -e "$DEV_CONTROL_LINK" ]] || dev_die "refusing to replace an existing development control link"
+  fi
+}
+
+pandaryctl_validate_development_trust() {
+  local version trust_dir metadata public_key versioned_public_key manifest manifest_bundle checksums checksums_bundle images path
+  version="$(grep '^PANDARY_RELEASE_VERSION=' "$(runtime_file)" | cut -d= -f2-)"
+  trust_dir="$(dev_release_trust_dir "$version")"
+  metadata="$(dev_metadata_path "$version")"
+  public_key="$CONFIG_DIR/development-cosign.pub"
+  versioned_public_key="$trust_dir/cosign.pub"
+  manifest="$trust_dir/manifest.json"
+  manifest_bundle="$trust_dir/manifest.json.bundle"
+  checksums="$trust_dir/SHA256SUMS"
+  checksums_bundle="$trust_dir/SHA256SUMS.bundle"
+  for path in "$metadata" "$public_key" "$manifest" "$manifest_bundle" "$checksums" "$checksums_bundle"; do
+    [[ -f "$path" && ! -L "$path" ]] || dev_die "development trust material is missing or unsafe"
+  done
+  [[ "$(stat -c '%u:%a' "$metadata")" == "0:600" ]] || dev_die "development trust metadata must be root-owned mode 0600"
+  [[ "$(stat -c '%u:%a' "$public_key")" == "0:644" ]] || dev_die "development Cosign public key must be root-owned mode 0644"
+  if [[ -e "$versioned_public_key" || -L "$versioned_public_key" ]]; then
+    dev_require_regular_file "$versioned_public_key" "versioned development Cosign public key"
+    [[ "$(stat -c '%u:%a' "$versioned_public_key")" == "0:644" ]] || \
+      dev_die "versioned development Cosign public key must be root-owned mode 0644"
+    cmp -s "$public_key" "$versioned_public_key" || \
+      dev_die "versioned development Cosign public key does not match the selected global key"
+    public_key="$versioned_public_key"
+  fi
+  images="$(python3 - "$metadata" "$public_key" "$manifest" "$checksums" "$(runtime_file)" "$version" "${RUNTIME_EXPECTED_CONFIG_DIR:-$CONFIG_DIR}" <<'PY'
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+metadata_path = Path(sys.argv[1])
+public_key_path = Path(sys.argv[2])
+manifest_path = Path(sys.argv[3])
+checksums_path = Path(sys.argv[4])
+runtime_path = Path(sys.argv[5])
+version = sys.argv[6]
+expected_config = sys.argv[7]
+
+
+def no_duplicates(pairs: list[tuple[object, object]]) -> dict[object, object]:
+    result: dict[object, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+try:
+    metadata = json.loads(metadata_path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+    required_metadata = {
+        "schemaVersion",
+        "distributionMode",
+        "repository",
+        "sourceCommit",
+        "releaseVersion",
+        "platform",
+        "manifestSha256",
+        "publicKeySha256",
+    }
+    if not isinstance(metadata, dict) or set(metadata) != required_metadata:
+        raise ValueError("metadata keys")
+    if (
+        metadata["schemaVersion"] != 1
+        or metadata["distributionMode"] != "development"
+        or metadata["repository"] != "lukaszliniewicz/pandary"
+        or metadata["releaseVersion"] != version
+        or metadata["platform"] != "linux/amd64"
+        or not isinstance(metadata["sourceCommit"], str)
+        or re.fullmatch(r"[0-9a-f]{40}", metadata["sourceCommit"]) is None
+        or not isinstance(metadata["manifestSha256"], str)
+        or metadata["manifestSha256"] != hashlib.sha256(manifest_path.read_bytes()).hexdigest()
+        or not isinstance(metadata["publicKeySha256"], str)
+        or metadata["publicKeySha256"] != hashlib.sha256(public_key_path.read_bytes()).hexdigest()
+    ):
+        raise ValueError("metadata binding")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+    if (
+        not isinstance(manifest, dict)
+        or manifest.get("schemaVersion") != 1
+        or manifest.get("distributionMode") != "development"
+        or manifest.get("platforms") != ["linux/amd64"]
+        or manifest.get("releaseVersion") != version
+        or manifest.get("provenance") != {"repository": "lukaszliniewicz/pandary"}
+        or manifest.get("source") != {"commit": metadata["sourceCommit"]}
+        or not isinstance(manifest.get("images"), dict)
+        or set(manifest["images"]) != {"api", "web", "postgres", "caddy", "valkey"}
+    ):
+        raise ValueError("manifest binding")
+    expected_manifest_name = f"pandary-development-{metadata['sourceCommit']}.manifest.json"
+    expected_archive_name = f"pandary-development-{metadata['sourceCommit']}.tar.gz"
+    checksums: dict[str, str] = {}
+    for line in checksums_path.read_text(encoding="ascii").splitlines():
+        match = re.fullmatch(r"([0-9a-f]{64})  ([A-Za-z0-9][A-Za-z0-9._-]*)", line)
+        if match is None or match.group(2) in checksums:
+            raise ValueError("checksums")
+        checksums[match.group(2)] = match.group(1)
+    if set(checksums) != {expected_manifest_name, expected_archive_name}:
+        raise ValueError("checksum coverage")
+    if checksums[expected_manifest_name] != metadata["manifestSha256"]:
+        raise ValueError("manifest checksum")
+    runtime = {}
+    for line in runtime_path.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        key, value = line.split("=", 1)
+        if key in runtime:
+            raise ValueError("duplicate runtime key")
+        runtime[key] = value
+    if (
+        runtime.get("PANDARY_DISTRIBUTION_MODE") != "development"
+        or runtime.get("PANDARY_DEVELOPMENT_TRUST_FILE")
+        != f"{expected_config}/development-trust/{version}.json"
+    ):
+        raise ValueError("runtime development marker")
+    for name, image in manifest["images"].items():
+        if runtime.get(f"PANDARY_{name.upper()}_IMAGE") != image:
+            raise ValueError("runtime image binding")
+    image_pattern = re.compile(r"[a-z0-9][a-z0-9./:_-]*@sha256:[0-9a-f]{64}")
+    for name in ("api", "web", "postgres"):
+        image = manifest["images"][name]
+        if not isinstance(image, str) or image_pattern.fullmatch(image) is None:
+            raise ValueError("application image")
+        print(image)
+except Exception as error:
+    raise SystemExit(f"development trust metadata is invalid: {error}") from None
+PY
+ )" || dev_die "development trust metadata validation failed"
+  mapfile -t DEV_TRUST_IMAGES <<<"$images"
+  (( ${#DEV_TRUST_IMAGES[@]} == 3 )) || dev_die "development trust metadata has no complete application image set"
+  cosign verify-blob --key "$public_key" --bundle "$manifest_bundle" "$manifest" >/dev/null
+  cosign verify-blob --key "$public_key" --bundle "$checksums_bundle" "$checksums" >/dev/null
+  local image
+  for image in "${DEV_TRUST_IMAGES[@]}"; do
+    cosign verify --key "$public_key" "$image" >/dev/null
+  done
+}
+
+dev_set_candidate_bundle() {
+  PANDARYCTL_BUNDLE_DIR="$DEV_VERIFIED_PRODUCTION_BUNDLE"
+}
+
+dev_set_installed_bundle() {
+  local bundle
+  bundle="$(cd -P -- "$INSTALL_ROOT/current" && pwd)" || \
+    dev_die "active development bundle is unavailable"
+  [[ "$bundle" == "$INSTALL_ROOT/releases/"* && -d "$bundle" && ! -L "$bundle" ]] || \
+    dev_die "active development bundle is unsafe"
+  # shellcheck disable=SC2034
+  PANDARYCTL_BUNDLE_DIR="$bundle"
+}
+
+dev_prepare_candidate() {
+  require_tools
+  dev_require_regular_file "$DEV_MANIFEST" "development manifest"
+  dev_expected_artifact_paths
+  dev_snapshot_caller_artifacts
+  dev_verify_signed_artifacts
+  dev_extract_verified_distribution
+  dev_set_candidate_bundle
+}
+
+dev_install() {
+  require_root
+  ensure_conventional_paths
+  dev_assert_no_unresolved_recovery_journal
+  TLS_MODE="${TLS_MODE:-internal}"
+  [[ "$TLS_MODE" =~ ^(internal|external)$ ]] || dev_die "development install supports only internal or external TLS"
+  [[ -z "$PUBLIC_ORIGIN" || "$TLS_MODE" != "internal" || "$PUBLIC_ORIGIN" =~ ^https:// ]] || dev_die "development origin is invalid"
+  [[ -n "$PUBLIC_ORIGIN" || "$TLS_MODE" == "internal" ]] || dev_die "--public-origin is required for external development TLS"
+  [[ ! -f "$(runtime_file)" ]] || dev_die "Pandary is already installed; use pandary-devctl upgrade"
+  dev_assert_control_link_is_usable
+  trap dev_cleanup_verified_distribution EXIT
+  dev_prepare_candidate
+  if [[ -n "$PUBLIC_ORIGIN" ]]; then
+    origin_parts >/dev/null || dev_die "invalid development public origin"
+    PUBLIC_ORIGIN="$(canonical_origin)"
+    configure_install_runtime_bindings
+  fi
+  if [[ "$TLS_MODE" == "external" ]]; then
+    require_external_hostname_resolution
+    verify_external_proxy_prerequisite fresh || dev_die "external proxy prerequisite failed"
+  fi
+  take_lock
+  local version
+  version="$(manifest_value "$DEV_MANIFEST" releaseVersion)"
+  setup_paths_and_secrets
+  ensure_installation_identity
+  if [[ "$TLS_MODE" == "internal" && -z "$PUBLIC_ORIGIN" ]]; then
+    PUBLIC_ORIGIN="https://pandary-${INSTALLATION_ID//-/}.local"
+  fi
+  origin_parts >/dev/null || dev_die "invalid development public origin"
+  PUBLIC_ORIGIN="$(canonical_origin)"
+  configure_install_runtime_bindings
+  [[ "$TLS_MODE" != "external" ]] || DISABLE_DISCOVERY=1
+  stage_bundle "$version"
+  activate_bundle "$version"
+  dev_stage_trust_state "$version"
+  runtime_env_from_manifest "$DEV_MANIFEST"
+  dev_install_controller
+  render_caddyfile
+  issue_bootstrap_descriptor false
+  write_onboarding_receipt
+  if (( ! DRY_RUN )); then
+    validate_runtime_files
+    if ! start_release; then
+      dev_die "development installation is incomplete but recoverable; run pandary-devctl repair"
+    fi
+    verify_external_edge
+  else
+    note "+ start the verified development release after its trust state is persisted"
+  fi
+  note "Pandary development commit $(manifest_value "$DEV_MANIFEST" source.commit) installed; use pandary-devctl for every lifecycle operation."
+}
+
+dev_upgrade_after_backup() {
+  local version="$1"
+  activate_bundle "$version" || return
+  dev_stage_trust_state "$version" || return
+  runtime_env_from_manifest "$DEV_MANIFEST" || return
+  dev_install_controller || return
+  render_caddyfile || return
+  validate_runtime_files || return
+  run_compose up -d --no-build --wait postgres valkey || return
+  run_compose --profile maintenance run --rm --no-deps migrate || return
+  initialize_key_lifecycle || return
+  replay_erasure_ledger upgrade || return
+  start_application_services || return
+  if bootstrap_material_is_legacy; then
+    migrate_legacy_bootstrap_material || return
+  else
+    recreate_api_and_reconcile_onboarding_receipt || return
+  fi
+  verify_external_edge || return
+}
+
+dev_cleanup_verified_restore_context() {
+  if [[ -n "$DEV_RESTORE_SAFE_ROOT" ]]; then
+    rm -rf -- "$DEV_RESTORE_SAFE_ROOT"
+    DEV_RESTORE_SAFE_ROOT=""
+    DEV_RESTORE_SAFE_RUNTIME=""
+    DEV_RESTORE_SAFE_INSTALL=""
+    DEV_RESTORE_JOURNAL_SNAPSHOT=""
+  fi
+}
+
+dev_prepare_verified_restore_context() {
+  local source="$1" archive_layout staging staged_config staged_install staged_data source_roots source_config source_data context live_config live_data
+  validate_state_roots
+  live_config="$CONFIG_DIR"
+  live_data="$DATA_DIR"
+  validate_backup "$source"
+  archive_layout="$(config_and_keys_archive_layout "$source/config-and-keys.tar.gz")" || \
+    dev_die "recovery backup config archive layout is invalid"
+  staging="$(mktemp -d)"
+  DEV_RESTORE_SAFE_ROOT="$staging"
+  if ! tar -C "$staging" -xzf "$source/config-and-keys.tar.gz"; then
+    dev_cleanup_verified_restore_context
+    dev_die "could not extract the validated recovery configuration"
+  fi
+  case "$archive_layout" in
+    portable)
+      staged_config="$staging/config"
+      staged_install="$staging/install"
+      ;;
+    legacy)
+      staged_config="$staging/etc/pandary"
+      staged_install="$staging/opt/pandary"
+      ;;
+    *)
+      dev_cleanup_verified_restore_context
+      dev_die "recovery backup config archive layout is unsupported"
+      ;;
+  esac
+  [[ -f "$staged_config/runtime.env" && -d "$staged_install" && ! -L "$staged_install" ]] || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup has no safe runtime or installation tree"
+  }
+  source_roots="$(staged_runtime_source_roots "$staged_config/runtime.env")" || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup runtime protected paths are invalid"
+  }
+  mapfile -t source_roots <<<"$source_roots"
+  (( ${#source_roots[@]} == 2 )) || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup runtime protected paths are invalid"
+  }
+  source_config="${source_roots[0]}"
+  source_data="${source_roots[1]}"
+  staged_data="$staging/data"
+  install -d -m 0700 "$staged_data/media"
+  tar -xOf "$source/media.tar.gz" media/.pandary-instance-id >"$staged_data/media/.pandary-instance-id" || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup installation identity is missing"
+  }
+  # shellcheck disable=SC2030,SC2031,SC2034
+  context="$(
+    RUNTIME_EXPECTED_CONFIG_DIR="$source_config"
+    RUNTIME_EXPECTED_DATA_DIR="$source_data"
+    CONFIG_DIR="$staged_config"
+    INSTALL_ROOT="$staged_install"
+    DATA_DIR="$staged_data"
+    validate_runtime_files && \
+    rebase_staged_runtime_paths "$staged_config/runtime.env" "$live_config" "$live_data" && \
+    {
+      RUNTIME_EXPECTED_CONFIG_DIR="$live_config"
+      RUNTIME_EXPECTED_DATA_DIR="$live_data"
+      CONFIG_DIR="$staged_config"
+      INSTALL_ROOT="$staged_install"
+      DATA_DIR="$staged_data"
+      validate_runtime_files && \
+      load_runtime_context && \
+      printf '%s\n%s\n%s\n' "$COMPOSE_PROJECT" "$HTTP_BIND" "$HTTPS_BIND"
+    }
+  )" || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup cannot establish validated runtime and Compose bindings"
+  }
+  mapfile -t source_roots <<<"$context"
+  (( ${#source_roots[@]} == 3 )) || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup has incomplete validated Compose bindings"
+  }
+  COMPOSE_PROJECT="${source_roots[0]}"
+  HTTP_BIND="${source_roots[1]}"
+  HTTPS_BIND="${source_roots[2]}"
+  DEV_RESTORE_SAFE_RUNTIME="$staged_config/runtime.env"
+  DEV_RESTORE_SAFE_INSTALL="$staged_install"
+  [[ -f "$DEV_RESTORE_SAFE_INSTALL/current/compose.yaml" ]] || {
+    dev_cleanup_verified_restore_context
+    dev_die "recovery backup active Compose bundle is unavailable"
+  }
+}
+
+dev_restore_with_verified_context() {
+  local source="$1" restore_status journal
+  dev_prepare_verified_restore_context "$source"
+  journal="$(dev_recovery_journal_path)"
+  [[ -f "$journal" && ! -L "$journal" && "$(stat -c '%u:%a' "$journal")" == "0:600" ]] || {
+    dev_cleanup_verified_restore_context
+    dev_die "development signing-key recovery journal is unsafe before rollback"
+  }
+  DEV_RESTORE_JOURNAL_SNAPSHOT="$DEV_RESTORE_SAFE_ROOT/recovery-journal.json"
+  install -m 0600 "$journal" "$DEV_RESTORE_JOURNAL_SNAPSHOT"
+  restore_status=0
+  (
+    eval "$(declare -f compose | sed '1s/^compose /dev_recovery_original_compose /')"
+    eval "$(declare -f restore_config_and_keys_archive | sed '1s/^restore_config_and_keys_archive /dev_recovery_original_restore_config_and_keys_archive /')"
+    eval "$(declare -f start_restored_release | sed '1s/^start_restored_release /dev_recovery_original_start_restored_release /')"
+    DEV_RESTORE_SAFE_COMPOSE=1
+    # shellcheck disable=SC2329
+    compose() {
+      if (( DEV_RESTORE_SAFE_COMPOSE )); then
+        env -u PANDARY_HTTP_BIND -u PANDARY_HTTPS_BIND \
+          PANDARY_HTTP_BIND="$HTTP_BIND" PANDARY_HTTPS_BIND="$HTTPS_BIND" \
+          docker compose --project-name "$COMPOSE_PROJECT" \
+          --project-directory "$DEV_RESTORE_SAFE_INSTALL/current" \
+          --env-file "$DEV_RESTORE_SAFE_RUNTIME" \
+          -f "$DEV_RESTORE_SAFE_INSTALL/current/compose.yaml" "$@"
+      else
+        dev_recovery_original_compose "$@"
+      fi
+    }
+    # shellcheck disable=SC2329
+    restore_config_and_keys_archive() {
+      dev_recovery_original_restore_config_and_keys_archive "$@" || return
+      install -m 0600 "$DEV_RESTORE_JOURNAL_SNAPSHOT" "$(dev_recovery_journal_path)" || return
+      dev_fsync_directory "$(dirname "$(dev_recovery_journal_path)")" || return
+      DEV_RESTORE_SAFE_COMPOSE=0
+    }
+    # shellcheck disable=SC2329
+    start_restored_release() {
+      # The rollback data/configuration is now live.  Persist that fact before
+      # this helper starts API/workers or any other write-serving service.
+      dev_mark_recovery_restored || return
+      dev_recovery_original_start_restored_release
+    }
+    restore_impl "$source" "" rollback
+  ) || restore_status=$?
+  dev_cleanup_verified_restore_context
+  return "$restore_status"
+}
+
+dev_recovery_upgrade_after_backup() {
+  local version="$1"
+  activate_bundle "$version" || return
+  dev_stage_trust_state "$version" || return
+  runtime_env_from_manifest "$DEV_MANIFEST" || return
+  dev_install_controller || return
+  render_caddyfile || return
+  validate_runtime_files || return
+  run_compose up -d --no-build --wait postgres valkey || return
+  run_compose --profile maintenance run --rm --no-deps migrate || return
+  initialize_key_lifecycle || return
+  replay_erasure_ledger upgrade || return
+  # From this durable point the database may be forward-migrated.  The
+  # journal switches from rollback-only before any writable service is
+  # started, so a crash never exposes writes that a later re-entry restores.
+  dev_mark_recovery_committed || return
+  dev_resume_committed_recovery_tail
+}
+
+dev_resume_committed_recovery_tail() {
+  start_application_services || return
+  if bootstrap_material_is_legacy; then
+    migrate_legacy_bootstrap_material || return
+  else
+    recreate_api_and_reconcile_onboarding_receipt || return
+  fi
+  verify_external_edge || return
+}
+
+dev_restore_unresolved_signing_key_recovery() {
+  local journal_values backup_basename journal_instance journal_old_hash journal_new_hash old_release new_release phase backup_dir
+  mapfile -t journal_values < <(dev_read_recovery_journal) || \
+    dev_die "development signing-key recovery journal is unavailable"
+  (( ${#journal_values[@]} == 7 )) || dev_die "development signing-key recovery journal is invalid"
+  backup_basename="${journal_values[0]}"
+  journal_instance="${journal_values[1]}"
+  journal_old_hash="${journal_values[2]}"
+  journal_new_hash="${journal_values[3]}"
+  old_release="${journal_values[4]}"
+  new_release="${journal_values[5]}"
+  phase="${journal_values[6]}"
+  [[ "$journal_instance" == "$CONFIRM_INSTANCE_ID" && "$journal_old_hash" == "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256" && "$journal_new_hash" == "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]] || \
+    dev_die "recovery confirmations do not match the unresolved signing-key recovery journal"
+  backup_dir="$BACKUP_ROOT/$backup_basename"
+  [[ -d "$backup_dir" && ! -L "$backup_dir" ]] || \
+    dev_die "the recovery journal's paired backup is missing or unsafe"
+  if [[ "$phase" == "restored" ]]; then
+    note "a restored development signing-key recovery was found; validating and resuming its old release"
+    dev_set_installed_bundle || return
+    validate_runtime_files || return
+    load_runtime_context || return
+    [[ "$INSTALLATION_ID" == "$journal_instance" ]] || {
+      note "restored recovery instance ID does not match the recovery journal"
+      return 1
+    }
+    # shellcheck disable=SC2031
+    [[ "$(dev_public_key_sha256 "$CONFIG_DIR/development-cosign.pub")" == "$journal_old_hash" ]] || {
+      note "restored recovery development signing key does not match the recovery journal"
+      return 1
+    }
+    [[ "$(grep '^PANDARY_RELEASE_VERSION=' "$(runtime_file)" | cut -d= -f2-)" == "$old_release" ]] || {
+      note "restored recovery release does not match the recovery journal"
+      return 1
+    }
+    start_restored_release || return
+    verify_external_edge || return
+    dev_clear_recovery_journal || return
+    note "restored development signing-key recovery resumed its old release"
+    return
+  fi
+  if [[ "$phase" == "committed" ]]; then
+    note "a committed development signing-key recovery was found; validating and resuming its new release"
+    dev_set_installed_bundle || return
+    validate_runtime_files || return
+    load_runtime_context || return
+    [[ "$INSTALLATION_ID" == "$journal_instance" ]] || {
+      note "committed recovery instance ID does not match the recovery journal"
+      return 1
+    }
+    # shellcheck disable=SC2031
+    [[ "$(dev_public_key_sha256 "$CONFIG_DIR/development-cosign.pub")" == "$journal_new_hash" ]] || {
+      note "committed recovery development signing key does not match the recovery journal"
+      return 1
+    }
+    [[ "$(grep '^PANDARY_RELEASE_VERSION=' "$(runtime_file)" | cut -d= -f2-)" == "$new_release" ]] || {
+      note "committed recovery release does not match the recovery journal"
+      return 1
+    }
+    dev_resume_committed_recovery_tail || return
+    dev_clear_recovery_journal || return
+    note "committed development signing-key recovery resumed its new release"
+    return
+  fi
+  [[ "$phase" == "rollback" ]] || dev_die "development signing-key recovery journal has an invalid phase"
+  note "an interrupted development signing-key recovery was found; restoring its paired pre-rotation backup first"
+  if ! dev_restore_with_verified_context "$backup_dir"; then
+    note "paired recovery restore failed; preserving $backup_dir and its recovery journal"
+    return 1
+  fi
+  dev_set_installed_bundle || return
+  validate_runtime_files || return
+  load_runtime_context || return
+  [[ "$INSTALLATION_ID" == "$journal_instance" ]] || {
+    note "restored instance ID does not match the recovery journal"
+    return 1
+  }
+  # shellcheck disable=SC2031
+  [[ "$(dev_public_key_sha256 "$CONFIG_DIR/development-cosign.pub")" == "$journal_old_hash" ]] || {
+    note "restored development signing key does not match the recovery journal"
+    return 1
+  }
+  [[ "$(grep '^PANDARY_RELEASE_VERSION=' "$(runtime_file)" | cut -d= -f2-)" == "$old_release" ]] || {
+    note "restored release does not match the recovery journal"
+    return 1
+  }
+  dev_clear_recovery_journal || return
+  remove_failed_release "$new_release" || return
+  note "interrupted development signing-key recovery was restored; rerun the recovery command to attempt rotation again"
+}
+
+dev_recovery_exit_guard() {
+  local status="$1" journal_values phase
+  trap - EXIT
+  if (( DEV_RECOVERY_EXIT_GUARD )) && (( status != 0 )) && [[ -e "$(dev_recovery_journal_path)" || -L "$(dev_recovery_journal_path)" ]]; then
+    note "development signing-key recovery ended unexpectedly; resolving its durable journal before exit"
+    if mapfile -t journal_values < <(dev_read_recovery_journal) && (( ${#journal_values[@]} == 7 )); then
+      phase="${journal_values[6]}"
+      if [[ "$phase" == "rollback" ]]; then
+        dev_restore_unresolved_signing_key_recovery || \
+          note "automatic paired restore failed; preserving the recovery journal for explicitly confirmed retry"
+      elif [[ "$phase" == "committed" ]]; then
+        dev_restore_unresolved_signing_key_recovery || \
+          note "committed recovery could not be resumed; preserving the recovery journal for explicitly confirmed retry"
+      fi
+    else
+      note "recovery journal could not be read; preserving it and stopping fail-closed"
+    fi
+  fi
+  dev_cleanup_verified_distribution
+  exit "$status"
+}
+
+dev_arm_recovery_exit_guard() {
+  DEV_RECOVERY_EXIT_GUARD=1
+  trap 'dev_recovery_exit_guard "$?"' EXIT
+}
+
+dev_handle_recovery_journal_write_failure() {
+  local journal
+  journal="$(dev_recovery_journal_path)"
+  if [[ -e "$journal" || -L "$journal" ]]; then
+    # `mv` may already have made a complete journal visible when the enclosing
+    # directory fsync fails.  Never resume writable old services in that case:
+    # the visible rollback intent is authoritative until restored or retried.
+    dev_arm_recovery_exit_guard
+    if ! dev_restore_unresolved_signing_key_recovery; then
+      note "recovery journal write did not durably complete and rollback could not be completed; preserving the journal"
+      return 1
+    fi
+    DEV_RECOVERY_EXIT_GUARD=0
+    return 1
+  fi
+  # No journal was exposed, so no rollback intent can survive this process.
+  # The pre-mutation release can safely resume after the quiesced backup.
+  start_restored_release || true
+  return 1
+}
+
+dev_recover_development_signing_key() {
+  local version old_release backup_identity
+  require_root
+  ensure_conventional_paths
+  dev_validate_recovery_confirmation
+  take_lock
+  if [[ -e "$(dev_recovery_journal_path)" || -L "$(dev_recovery_journal_path)" ]]; then
+    require_tools
+    dev_restore_unresolved_signing_key_recovery
+    return
+  fi
+  dev_require_candidate_artifact_options
+  # The candidate public key is not trusted merely because it hashes to the
+  # supplied confirmation.  This early check only ensures a typo or stale
+  # confirmation cannot create a backup or mutate host state.
+  dev_validate_candidate_recovery_key
+  dev_set_installed_bundle
+  require_tools
+  # This validates the current selected runtime, versioned trust record, and
+  # all installed image signatures under the currently installed (old) key.
+  dev_validate_installed_recovery_state
+  trap dev_cleanup_verified_distribution EXIT
+  # Candidate artifacts are snapshotted and completely reverified under the
+  # candidate key before the quiesced backup or any release/trust mutation.
+  dev_prepare_candidate
+  [[ "$(dev_public_key_sha256 "$DEV_PUBLIC_KEY")" == "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]] || \
+    dev_die "verified candidate development Cosign public key no longer matches its confirmation"
+  version="$(manifest_value "$DEV_MANIFEST" releaseVersion)"
+  old_release="$(grep '^PANDARY_RELEASE_VERSION=' "$(runtime_file)" | cut -d= -f2-)"
+  [[ "$version" != "$old_release" ]] || dev_die "signing-key recovery requires a new development release"
+  # This signed controller is intentionally prepared before the paired backup
+  # but remains non-authoritative: no release/key/trust state has changed.
+  # The backup includes it, so a rollback retains journal-capable recovery.
+  dev_install_recovery_capable_controller
+  prepull_manifest_images "$DEV_MANIFEST"
+  ledger_validate_current || return
+  # No release/trust state is changed before this restore-tested paired backup.
+  backup_impl false
+  backup_identity="$(tar -xOf "$LAST_BACKUP_DIR/media.tar.gz" media/.pandary-instance-id | tr -d '\r\n')" || {
+    start_restored_release || true
+    dev_die "pre-recovery backup has no installation identity"
+  }
+  [[ "$backup_identity" == "$CONFIRM_INSTANCE_ID" ]] || {
+    start_restored_release || true
+    dev_die "pre-recovery backup instance ID does not match --confirm-instance-id"
+  }
+  if ! dev_write_recovery_journal "$LAST_BACKUP_DIR" "$old_release" "$version"; then
+    dev_handle_recovery_journal_write_failure
+    dev_die "could not durably write the signing-key recovery journal"
+  fi
+  # From here the exit guard resolves every nonzero path.  While phase is
+  # rollback no writable service is started; committed phase resumes new state.
+  dev_arm_recovery_exit_guard
+  stage_bundle "$version"
+  dev_install_candidate_public_key
+  dev_stage_trust_state "$version"
+  dev_recovery_upgrade_after_backup "$version"
+  validate_runtime_files
+  load_runtime_context
+  [[ "$INSTALLATION_ID" == "$CONFIRM_INSTANCE_ID" ]] || dev_die "recovered instance ID is unexpected"
+  # shellcheck disable=SC2031
+  [[ "$(dev_public_key_sha256 "$CONFIG_DIR/development-cosign.pub")" == "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]] || \
+    dev_die "recovered development signing key is unexpected"
+  dev_clear_recovery_journal
+  DEV_RECOVERY_EXIT_GUARD=0
+  note "Pandary development signing key recovered and upgraded to exact commit $(manifest_value "$DEV_MANIFEST" source.commit)."
+}
+
+dev_upgrade() {
+  if (( DEV_RECOVER_DEVELOPMENT_SIGNING_KEY )); then
+    dev_recover_development_signing_key
+    return
+  fi
+  require_root
+  ensure_conventional_paths
+  dev_assert_no_unresolved_recovery_journal
+  dev_set_installed_bundle
+  require_tools
+  validate_runtime_files
+  trap dev_cleanup_verified_distribution EXIT
+  dev_prepare_candidate
+  dev_assert_installed_public_key_matches_candidate
+  take_lock
+  load_runtime_context
+  local version backup_identity upgrade_status
+  version="$(manifest_value "$DEV_MANIFEST" releaseVersion)"
+  prepull_manifest_images "$DEV_MANIFEST"
+  stage_bundle "$version"
+  ledger_validate_current || return
+  backup_impl false
+  backup_identity="$(tar -xOf "$LAST_BACKUP_DIR/media.tar.gz" media/.pandary-instance-id | tr -d '\r\n')" || {
+    start_restored_release || true
+    dev_die "pre-upgrade backup has no installation identity"
+  }
+  [[ "$backup_identity" =~ ^[0-9a-fA-F-]{36}$ ]] || {
+    start_restored_release || true
+    dev_die "pre-upgrade backup identity is invalid"
+  }
+  upgrade_status=0
+  (dev_upgrade_after_backup "$version") || upgrade_status=$?
+  if (( upgrade_status != 0 )); then
+    note "development upgrade failed after quiesced backup; restoring the paired recovery set"
+    CONFIRM_INSTANCE_ID="$backup_identity"
+    if (restore_impl "$LAST_BACKUP_DIR" "" rollback); then
+      note "the failed development upgrade's paired backup was restored"
+      remove_failed_release "$version"
+    else
+      note "automatic paired restore also failed; preserve $LAST_BACKUP_DIR and stop"
+    fi
+    return "$upgrade_status"
+  fi
+  # The new backup passed its restore test and the upgrade it protects has
+  # succeeded, so older recovery sets are no longer the only way back.  After a
+  # failure the loop above has already returned, so nothing is pruned then.
+  dev_prune_backups "${LAST_BACKUP_DIR##*/}" || note "backup retention failed; the upgrade itself succeeded"
+  note "Pandary development upgraded to exact commit $(manifest_value "$DEV_MANIFEST" source.commit)."
+}
+
+# shellcheck disable=SC2031
+dev_refresh_control_link() {
+  local destination="$INSTALL_ROOT/development/pandary-devctl"
+  [[ -f "$destination" && ! -L "$destination" ]] || dev_die "installed development controller is missing or unsafe"
+  if [[ -L "$DEV_CONTROL_LINK" ]]; then
+    [[ "$(readlink "$DEV_CONTROL_LINK")" == "$destination" ]] || \
+      dev_die "existing development control link points somewhere unexpected"
+  elif [[ -e "$DEV_CONTROL_LINK" ]]; then
+    dev_die "refusing to replace an existing development control link"
+  else
+    install -d -m 0755 "$(dirname "$DEV_CONTROL_LINK")"
+    ln -s "$destination" "$DEV_CONTROL_LINK"
+  fi
+}
+
+# Shared repair deliberately calls this name.  In development mode it must
+# maintain only the explicit dev entrypoint, never create a production link
+# that would reject the persisted local-key trust state.
+install_control_link() { dev_refresh_control_link; }
+
+# shellcheck disable=SC2031
+dev_remove_control_link_after_purge() {
+  local destination="$INSTALL_ROOT/development/pandary-devctl"
+  if [[ -L "$DEV_CONTROL_LINK" && "$(readlink "$DEV_CONTROL_LINK")" == "$destination" ]]; then
+    rm -f -- "$DEV_CONTROL_LINK"
+  fi
+}
+
+dev_delegate_lifecycle() {
+  dev_assert_no_unresolved_recovery_journal
+  # A packaged controller must be able to inspect a fresh host before any
+  # release has been installed.  Fresh preflight does not render or invoke
+  # Compose, so it needs no selected bundle.  Every installed-state command,
+  # including installed preflight, still resolves the active immutable bundle
+  # before it validates runtime trust or touches lifecycle state.
+  if [[ "$DEV_ACTION" != "preflight" || -f "$(runtime_file)" ]]; then
+    dev_set_installed_bundle
+  fi
+  require_tools
+  case "$DEV_ACTION" in
+    preflight) cmd_preflight ;;
+    status) cmd_status ;;
+    bootstrap-status) cmd_bootstrap_status ;;
+    bootstrap-reissue) cmd_bootstrap_reissue ;;
+    bootstrap-revoke) cmd_bootstrap_revoke ;;
+    doctor) cmd_doctor ;;
+    repair) cmd_repair ;;
+    backup) cmd_backup ;;
+    prune-backups) dev_prune_backups_command ;;
+    secrets-audit) cmd_secrets_audit ;;
+    rotate-vault) cmd_rotate_vault ;;
+    rotate-auth) cmd_rotate_auth ;;
+    retire-vault-key) cmd_retire_vault_key ;;
+    retire-auth-key) cmd_retire_auth_key ;;
+    users) cmd_users "${DEV_PASSED_ARGUMENTS[@]}" ;;
+    workspaces) cmd_workspaces "${DEV_PASSED_ARGUMENTS[@]}" ;;
+    mail) cmd_mail "${DEV_PASSED_ARGUMENTS[@]}" ;;
+    restore) cmd_restore ;;
+    rollback) cmd_rollback ;;
+    logs) cmd_logs ;;
+    uninstall)
+      cmd_uninstall
+      if (( PURGE && ! DRY_RUN )); then dev_remove_control_link_after_purge; fi
+      ;;
+    *) dev_die "unsupported development lifecycle command: $DEV_ACTION" ;;
+  esac
+}
+
+dev_require_candidate_artifact_options() {
+  [[ -n "$DEV_MANIFEST" && -n "$DEV_MANIFEST_SHA256" && -n "$DEV_PUBLIC_KEY" && -n "$DEV_DISTRIBUTION_ARCHIVE" ]] || \
+    dev_die "fresh signing-key recovery requires --manifest, --manifest-sha256, --cosign-public-key, and --distribution-archive"
+}
+
+dev_parse_args() {
+  DEV_ACTION="${1:-}"
+  [[ -n "$DEV_ACTION" ]] || { dev_usage; exit 2; }
+  shift || true
+  if [[ "$DEV_ACTION" == "users" || "$DEV_ACTION" == "workspaces" || "$DEV_ACTION" == "mail" ]]; then
+    # These options belong to the API's own command line, not to this parser.
+    DEV_PASSED_ARGUMENTS=("$@")
+    return
+  fi
+  while (( $# )); do
+    case "$1" in
+      --dry-run) DRY_RUN=1 ;;
+      --keep-backups)
+        DEV_BACKUP_RETENTION="${2:?--keep-backups requires a value}"
+        dev_validate_backup_retention "$DEV_BACKUP_RETENTION"
+        DEV_KEEP_BACKUPS_FLAG=1
+        shift
+        ;;
+      --manifest) DEV_MANIFEST="${2:?--manifest requires a value}"; shift ;;
+      --manifest-sha256) DEV_MANIFEST_SHA256="${2:?--manifest-sha256 requires a value}"; shift ;;
+      --cosign-public-key) DEV_PUBLIC_KEY="${2:?--cosign-public-key requires a value}"; shift ;;
+      --distribution-archive) DEV_DISTRIBUTION_ARCHIVE="${2:?--distribution-archive requires a value}"; shift ;;
+      --recover-development-signing-key) DEV_RECOVER_DEVELOPMENT_SIGNING_KEY=1 ;;
+      --confirm-old-public-key-sha256) DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256="${2:?--confirm-old-public-key-sha256 requires a value}"; shift ;;
+      --confirm-new-public-key-sha256) DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256="${2:?--confirm-new-public-key-sha256 requires a value}"; shift ;;
+      --public-origin) PUBLIC_ORIGIN="${2:?--public-origin requires a value}"; shift ;;
+      --tls-mode) TLS_MODE="${2:?--tls-mode requires a value}"; shift ;;
+      --from) # shellcheck disable=SC2034
+        RESTORE_SOURCE="${2:?--from requires a value}"; shift ;;
+      --repair-ledger) # shellcheck disable=SC2034
+        REPAIR_LEDGER=1 ;;
+      --disable-discovery) # shellcheck disable=SC2034
+        DISABLE_DISCOVERY=1
+        # shellcheck disable=SC2034
+        DISCOVERY_DISABLED_BY_FLAG=1
+        ;;
+      --legacy-secret-file) LEGACY_SECRET_FILE="${2:?--legacy-secret-file requires a value}"; shift ;;
+      --new-key-id) NEW_KEY_ID="${2:?--new-key-id requires a value}"; shift ;;
+      --key-id) KEY_ID="${2:?--key-id requires a value}"; shift ;;
+      --purge) PURGE=1 ;;
+      --confirm-instance-id) # shellcheck disable=SC2034
+        CONFIRM_INSTANCE_ID="${2:?--confirm-instance-id requires a value}"; shift ;;
+      --help|-h) dev_usage; exit 0 ;;
+      -*) dev_die "unknown option: $1" ;;
+      *)
+        [[ "$DEV_ACTION" == "logs" ]] || dev_die "unexpected argument for $DEV_ACTION: $1"
+        LOG_SERVICES+=("$1")
+        ;;
+    esac
+    shift
+  done
+  case "$DEV_ACTION" in
+    install|upgrade)
+      if (( ! DEV_RECOVER_DEVELOPMENT_SIGNING_KEY )); then
+        dev_require_candidate_artifact_options
+      elif [[ -n "$DEV_MANIFEST$DEV_MANIFEST_SHA256$DEV_PUBLIC_KEY$DEV_DISTRIBUTION_ARCHIVE" ]]; then
+        dev_require_candidate_artifact_options
+      fi
+      ;;
+    *)
+      [[ -z "$DEV_MANIFEST$DEV_MANIFEST_SHA256$DEV_PUBLIC_KEY$DEV_DISTRIBUTION_ARCHIVE" ]] || \
+        dev_die "signed development artifact options are valid only for install or upgrade"
+      ;;
+  esac
+  if (( DEV_RECOVER_DEVELOPMENT_SIGNING_KEY )); then
+    [[ "$DEV_ACTION" == "upgrade" ]] || \
+      dev_die "--recover-development-signing-key is valid only for upgrade"
+    [[ -n "$CONFIRM_INSTANCE_ID" && -n "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256" && -n "$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]] || \
+      dev_die "signing-key recovery requires --confirm-instance-id, --confirm-old-public-key-sha256, and --confirm-new-public-key-sha256"
+    dev_validate_recovery_confirmation
+  elif [[ -n "$DEV_CONFIRM_OLD_PUBLIC_KEY_SHA256$DEV_CONFIRM_NEW_PUBLIC_KEY_SHA256" ]]; then
+    dev_die "public-key recovery confirmations require --recover-development-signing-key"
+  fi
+  if [[ -n "$LEGACY_SECRET_FILE" && "$DEV_ACTION" != "install" ]]; then
+    dev_die "--legacy-secret-file is valid only for install"
+  fi
+  if [[ -n "$NEW_KEY_ID" && "$DEV_ACTION" != "rotate-vault" && "$DEV_ACTION" != "rotate-auth" ]]; then
+    dev_die "--new-key-id is valid only for rotate-vault/rotate-auth"
+  fi
+  if [[ -n "$KEY_ID" && "$DEV_ACTION" != "retire-vault-key" && "$DEV_ACTION" != "retire-auth-key" ]]; then
+    dev_die "--key-id is valid only for retire-vault/retire-auth"
+  fi
+  if [[ "$DEV_ACTION" == "upgrade" || "$DEV_ACTION" == "prune-backups" ]]; then
+    dev_validate_backup_retention "$DEV_BACKUP_RETENTION"
+  fi
+  if (( DEV_KEEP_BACKUPS_FLAG && DEV_RECOVER_DEVELOPMENT_SIGNING_KEY )); then
+    dev_die "--keep-backups does not apply to signing-key recovery, which preserves its paired backup"
+  fi
+  if (( DEV_KEEP_BACKUPS_FLAG )) && [[ "$DEV_ACTION" != "upgrade" && "$DEV_ACTION" != "prune-backups" ]]; then
+    dev_die "--keep-backups is valid only for upgrade and prune-backups"
+  fi
+  if (( PURGE )) && [[ "$DEV_ACTION" != "uninstall" ]]; then
+    dev_die "--purge is valid only for uninstall"
+  fi
+  if (( REPAIR_LEDGER )) && [[ "$DEV_ACTION" != "restore" ]]; then
+    dev_die "--repair-ledger is valid only for restore"
+  fi
+}
+
+if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
+  dev_parse_args "$@"
+  case "$DEV_ACTION" in
+    install) dev_install ;;
+    upgrade) dev_upgrade ;;
+    --help|-h|help) dev_usage ;;
+    *) dev_delegate_lifecycle ;;
+  esac
+fi

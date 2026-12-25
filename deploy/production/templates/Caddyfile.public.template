@@ -1,0 +1,10 @@
+{{SITE_ADDRESS}} {
+	encode zstd gzip
+	reverse_proxy web:80
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}

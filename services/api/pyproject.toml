@@ -1,0 +1,47 @@
+[project]
+name = "pandary-api"
+version = "0.2.0a1"
+description = "Pandary HTTP API and domain service"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+license = "MIT"
+dependencies = [
+    "alembic>=1.16",
+    "cryptography>=45",
+    "fastapi>=0.116",
+    "httpx>=0.28",
+    "pillow>=12.2,<14",
+    "pyvips[binary]==3.2.0",
+    "pyvips-binary==8.18.7",
+    "pgvector>=0.4",
+    "psycopg[binary,pool]>=3.2",
+    "pydantic-settings>=2.10",
+    "pandary-printer-catalog",
+    "polib>=1.2",
+    "python-multipart>=0.0.20",
+    "sqlalchemy>=2.0.41",
+    "taskiq>=0.11",
+    "taskiq-redis>=1.1",
+    "uvicorn[standard]>=0.35",
+    "zeroconf>=0.150,<0.151",
+    "mcp>=2.2,<3",
+    "jsonschema>=4.25,<5",
+    "html-to-markdown==3.17.2",
+    "nh3==0.3.7",
+    "pypdfium2==5.14.0",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project.scripts]
+pandary-admin = "pandary.admin:main"
+pandary-mcp = "pandary.mcp_server:main"
+pandary-mcp-login = "pandary.mcp_login:main"
+
+[tool.uv.sources]
+pandary-printer-catalog = { workspace = true }
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pandary"]

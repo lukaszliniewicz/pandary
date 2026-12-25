@@ -1,0 +1,18 @@
+Pandary remembers what you own and where you put it. Take a photo, say what you know, and move on. Later, find the thing by its name, by what it looks like, by the box it is in, or by a vague idea of what it was for.
+
+This is the phone app of a server that you run yourself. It works without a connection: what you add is kept on the phone and sent when the server can be reached.
+
+<ul>
+<li>Photos from several sides, voice notes, written notes and the barcodes of books</li>
+<li>Places inside places: house, room, shelf, box</li>
+<li>A label from a Bluetooth label printer on a box, which the phone scans to show what is inside; or a short number you write on it</li>
+<li>Loans, warranties, service dates, stock and a shopping list</li>
+<li>Things that are made of other things</li>
+<li>Search by words and, with a model on your server, by meaning or by photo</li>
+</ul>
+
+The app talks to your own server and to nothing else. It has no advertisements and no tracking.
+
+You need a Pandary server, version 0.2.0 or newer. It runs on Linux with Docker; the instructions are at https://github.com/lukaszliniewicz/pandary
+
+Pandary is an alpha. Keep backups, and don't make it the only place for records you cannot replace.

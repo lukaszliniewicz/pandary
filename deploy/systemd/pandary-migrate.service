@@ -1,0 +1,21 @@
+[Unit]
+Description=Apply Pandary database migrations
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pandary
+Group=pandary
+WorkingDirectory=/opt/pandary/current
+EnvironmentFile=/etc/pandary/pandary.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/pandary/current/.venv/bin/alembic -c services/api/alembic.ini upgrade head
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pandary
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

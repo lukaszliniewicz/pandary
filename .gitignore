@@ -1,0 +1,177 @@
+.cecli*
+# -----------------------------------------------------------
+# OS & System Files
+# -----------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# -----------------------------------------------------------
+# IDE & Editors
+# -----------------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# -----------------------------------------------------------
+# Python (Backend)
+# -----------------------------------------------------------
+# Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual Environments
+# Prefer explicit virtual-environment names so legitimate monorepo source folders
+# such as apps/web/src/lib and deploy/env remain visible to Git.
+/.venv/
+/venv/
+/ENV/
+/env/
+**/.venv/
+**/venv/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+/lib/
+/lib64/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Environment Variables (CRITICAL: Do not commit secrets)
+.env
+.env.local
+.env.*.local
+deploy/env/*
+!deploy/env/*.example
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+
+# Type Checkers
+.mypy_cache/
+.pytype/
+.pyright/
+.ruff_cache/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# -----------------------------------------------------------
+# React / Node.js (Frontend)
+# -----------------------------------------------------------
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Build Outputs (CRA uses 'build', Vite uses 'dist')
+build/
+dist/
+out/
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+.rpt2_cache/
+.tsbuildinfo
+.svelte-kit/
+.vite/
+.pnpm-store/
+playwright-report/
+test-results/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# -----------------------------------------------------------
+# Android / Gradle
+# -----------------------------------------------------------
+.gradle/
+.kotlin/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+*.apk
+*.aab
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# -----------------------------------------------------------
+# Database & Storage
+# -----------------------------------------------------------
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+/media/
+/staticfiles/
+
+# -----------------------------------------------------------
+# Logs
+# -----------------------------------------------------------
+logs/
+*.log
+
+# -----------------------------------------------------------
+# Docker (Optional)
+# -----------------------------------------------------------
+# Keep Dockerfile, ignore volumes or local overrides
+docker-compose.override.yml
+
+# -----------------------------------------------------------
+# Pandary local state
+# -----------------------------------------------------------
+.pandary/
+.serena/
+.artifacts/
+/data/
+/backups/
+
+# Local Graphify analysis artifacts; regenerate from the active checkout.
+/graphify-out/
+
+# Private maintainer plans, field evidence and dated evaluation reports.
+/docs/private/
+/docs/benchmarks/
+
+# Notes about your own machines for a coding agent
+CLAUDE.local.md
+AGENTS.local.md

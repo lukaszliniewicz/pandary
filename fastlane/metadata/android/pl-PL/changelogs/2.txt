@@ -1,0 +1,1 @@
+Pierwsze publiczne wydanie. Aplikacja mówi po polsku i po angielsku i ma układ na tablety.

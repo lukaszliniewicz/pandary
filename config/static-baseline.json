@@ -1,0 +1,13 @@
+{
+  "config_hashes": {
+    "apps/web/.prettierrc.json": "146fb6b86512c2ca3319ca8f288e7e727aaa6ee547be7bd3c9f1bff449642ae1",
+    "apps/web/eslint.config.js": "69bbe76a6309034d4be56a346de8100a33ce4742fd79aafb9a2a4370fc3a3a5f",
+    "knip.json": "8fe997adf4b866e5e040bfb69081ab3bc38535b631ff90e4c2e7c12b7e6b6145"
+  },
+  "date": "2026-12-25T00:18:38Z",
+  "eslint": {},
+  "knip": {},
+  "prettier": {},
+  "reason": "Text for people has to go through t(); ESLint now enforces it",
+  "schema": 1
+}

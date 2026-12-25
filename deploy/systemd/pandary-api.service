@@ -1,0 +1,27 @@
+[Unit]
+Description=Pandary API
+After=network-online.target postgresql.service valkey.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pandary
+Group=pandary
+WorkingDirectory=/opt/pandary/current
+EnvironmentFile=/etc/pandary/pandary.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/pandary/current/.venv/bin/uvicorn pandary.main:app --host 127.0.0.1 --port 8000 --no-access-log --timeout-graceful-shutdown 20
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/pandary
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

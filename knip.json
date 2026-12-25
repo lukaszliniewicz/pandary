@@ -1,0 +1,34 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreBinaries": ["uv"],
+  "workspaces": {
+    ".": {
+      "entry": []
+    },
+    "apps/web": {
+      "vite": false,
+      "entry": [
+        "vite.config.ts",
+        "src/routes/**/+*.{svelte,ts,js}",
+        "src/app.{html,d.ts}",
+        "src/hooks.client.ts",
+        "lingui.config.ts",
+        "src/**/*.{test,spec}.ts",
+        "src/test/{setup,marked}.ts",
+        "src/lib/api/contract.check.ts",
+        "scripts/*.mjs",
+        "e2e/**/*.ts"
+      ],
+      "project": [
+        "src/**/*.{svelte,ts,js,css}",
+        "e2e/**/*.ts",
+        "*.{ts,js}",
+        "scripts/*.mjs"
+      ]
+    },
+    "packages/contracts": {
+      "entry": [],
+      "project": []
+    }
+  }
+}

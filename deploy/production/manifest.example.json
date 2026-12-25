@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "releaseVersion": "v0.0.0-example",
+  "platforms": ["linux/amd64"],
+  "provenance": {
+    "repository": "lukaszliniewicz/pandary"
+  },
+  "images": {
+    "api": "ghcr.io/lukaszliniewicz/pandary-api@sha256:REPLACE_WITH_64_HEX_DIGEST",
+    "web": "ghcr.io/lukaszliniewicz/pandary-web@sha256:REPLACE_WITH_64_HEX_DIGEST",
+    "postgres": "ghcr.io/lukaszliniewicz/pandary-postgres@sha256:REPLACE_WITH_64_HEX_DIGEST",
+    "caddy": "caddy@sha256:REPLACE_WITH_64_HEX_DIGEST",
+    "valkey": "valkey/valkey@sha256:REPLACE_WITH_64_HEX_DIGEST"
+  }
+}

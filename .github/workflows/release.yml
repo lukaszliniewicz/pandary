@@ -1,0 +1,273 @@
+name: Release server bundle
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+  attestations: write
+  id-token: write
+
+jobs:
+  verify:
+    name: Verify the tagged commit and test suite
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the release tag with history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+
+      - name: Require the release tag commit to be on main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.29"
+          enable-cache: true
+
+      - name: Install Python and locked dependencies
+        run: |
+          uv python install 3.14
+          uv sync --locked --all-packages
+
+      - name: Install Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install locked JavaScript dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.9.0 --activate
+          pnpm install --frozen-lockfile
+
+      - name: Run repository verification
+        run: sh scripts/verify.sh
+
+      - name: Verify the installer and the production distribution contract
+        run: uv run --locked --all-packages pytest deploy/production/tests
+
+  publish:
+    name: Publish immutable production images and bundle
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out the release tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Verify canonical release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(tr -d '[:space:]' < VERSION)"
+          test -n "$version"
+          test "$GITHUB_REF_NAME" = "v$version"
+          {
+            printf 'version=%s\n' "$version"
+            printf 'owner=%s\n' "${GITHUB_REPOSITORY_OWNER,,}"
+            printf 'repository=%s\n' "$GITHUB_REPOSITORY"
+          } >> "$GITHUB_OUTPUT"
+          python3 scripts/check_release_version.py
+
+      - name: Sign in to GitHub Container Registry
+        uses: docker/login-action@184bdaa0721073962dff0199f1fb9940f07167d1
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify pinned uv build-image provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UV_IMAGE: ghcr.io/astral-sh/uv:0.11.29@sha256:eb2843a1e56fd9e30c7276ce1a52cba86e64c7b385f5e3279a0e08e02dd058fc
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh attestation verify "oci://$UV_IMAGE" --owner astral-sh
+
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+        with:
+          cosign-release: v3.1.3
+
+      - name: Set up Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435
+
+      - name: Fail closed if reviewed upstream tags were retagged
+        shell: bash
+        run: |
+          set -euo pipefail
+          verify_tag_still_points_to_digest() {
+            local tag="$1"
+            local expected_digest="$2"
+            local resolved_digest
+            resolved_digest="$(docker buildx imagetools inspect "$tag" --format '{{.Manifest.Digest}}')"
+            [[ "$resolved_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            test "$resolved_digest" = "$expected_digest"
+          }
+          verify_pinned_reference() {
+            local reference="$1"
+            local expected_digest="${reference##*@}"
+            local resolved_digest
+            resolved_digest="$(docker buildx imagetools inspect "$reference" --format '{{.Manifest.Digest}}')"
+            [[ "$resolved_digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            test "$resolved_digest" = "$expected_digest"
+          }
+          verify_tag_still_points_to_digest \
+            caddy:2.10.2-alpine \
+            sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+          verify_pinned_reference \
+            caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+          verify_tag_still_points_to_digest \
+            valkey/valkey:8.1.1-alpine \
+            sha256:6a57d58c0a37cf7acc3045ac0fd6dd91be339774106ab4d9ca088013a096a99f
+          verify_pinned_reference \
+            valkey/valkey:8.1.1-alpine@sha256:6a57d58c0a37cf7acc3045ac0fd6dd91be339774106ab4d9ca088013a096a99f
+
+      - name: Build and publish API image
+        id: api
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83
+        with:
+          context: .
+          file: infra/docker/api.Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ghcr.io/${{ steps.version.outputs.owner }}/pandary-api:${{ steps.version.outputs.version }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Build and publish web image
+        id: web
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83
+        with:
+          context: .
+          file: infra/docker/web.Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ghcr.io/${{ steps.version.outputs.owner }}/pandary-web:${{ steps.version.outputs.version }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Build and publish PostgreSQL image
+        id: postgres
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83
+        with:
+          context: .
+          file: infra/docker/postgres.Dockerfile
+          push: true
+          platforms: linux/amd64
+          tags: ghcr.io/${{ steps.version.outputs.owner }}/pandary-postgres:${{ steps.version.outputs.version }}
+          provenance: mode=max
+          sbom: true
+
+      - name: Sign immutable Pandary images
+        env:
+          OWNER: ${{ steps.version.outputs.owner }}
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+          WEB_DIGEST: ${{ steps.web.outputs.digest }}
+          POSTGRES_DIGEST: ${{ steps.postgres.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cosign sign --yes "ghcr.io/$OWNER/pandary-api@$API_DIGEST"
+          cosign sign --yes "ghcr.io/$OWNER/pandary-web@$WEB_DIGEST"
+          cosign sign --yes "ghcr.io/$OWNER/pandary-postgres@$POSTGRES_DIGEST"
+
+      - name: Create checksummed release manifest and distribution archive
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          OWNER: ${{ steps.version.outputs.owner }}
+          REPOSITORY: ${{ steps.version.outputs.repository }}
+          API_DIGEST: ${{ steps.api.outputs.digest }}
+          WEB_DIGEST: ${{ steps.web.outputs.digest }}
+          POSTGRES_DIGEST: ${{ steps.postgres.outputs.digest }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          owner = os.environ["OWNER"]
+          payload = {
+              "schemaVersion": 1,
+              "releaseVersion": f"v{version}",
+              "platforms": ["linux/amd64"],
+              "provenance": {"repository": os.environ["REPOSITORY"]},
+              "images": {
+                  "api": f"ghcr.io/{owner}/pandary-api@{os.environ['API_DIGEST']}",
+                  "web": f"ghcr.io/{owner}/pandary-web@{os.environ['WEB_DIGEST']}",
+                  "postgres": f"ghcr.io/{owner}/pandary-postgres@{os.environ['POSTGRES_DIGEST']}",
+                  "caddy": "caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d",
+                  "valkey": "valkey/valkey:8.1.1-alpine@sha256:6a57d58c0a37cf7acc3045ac0fd6dd91be339774106ab4d9ca088013a096a99f",
+              },
+          }
+          Path(f"pandary-release-v{version}.manifest.json").write_text(
+              json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+          )
+          PY
+          mkdir -p "pandary-server-v$VERSION/deploy"
+          cp -a deploy/production "pandary-server-v$VERSION/deploy/production"
+          mkdir -p "pandary-server-v$VERSION/deploy/nginx"
+          cp deploy/nginx/pandary-cloudpanel.conf.example "pandary-server-v$VERSION/deploy/nginx/pandary-cloudpanel.conf.example"
+          mkdir -p "pandary-server-v$VERSION/docs"
+          cp README.md "pandary-server-v$VERSION/README.md"
+          cp docs/server-installation.md "pandary-server-v$VERSION/docs/server-installation.md"
+          cp docs/server-operations.md "pandary-server-v$VERSION/docs/server-operations.md"
+          cp LICENSE "pandary-server-v$VERSION/LICENSE"
+          cp VERSION "pandary-server-v$VERSION/VERSION"
+          tar -C . -czf "pandary-server-v$VERSION.tar.gz" "pandary-server-v$VERSION"
+          # The compose.yaml in the root is for development, so these two get a folder of their own.
+          mkdir release-assets
+          cp deploy/install.sh deploy/compose/compose.yaml deploy/compose/backup.sh release-assets/
+          for image in "api@$API_DIGEST" "web@$WEB_DIGEST" "postgres@$POSTGRES_DIGEST"; do
+            sed -i "s|/pandary-${image%%@*}:\${PANDARY_VERSION:-$VERSION}|/pandary-${image%%@*}:$VERSION@${image#*@}|" release-assets/compose.yaml
+          done
+          test "$(grep -c "pandary-[a-z]*:$VERSION@sha256:" release-assets/compose.yaml)" = 5
+          if grep -F 'PANDARY_VERSION' release-assets/compose.yaml; then exit 1; fi
+          sha256sum "pandary-release-v$VERSION.manifest.json" "pandary-server-v$VERSION.tar.gz" > "pandary-release-v$VERSION.SHA256SUMS"
+          (cd release-assets && sha256sum install.sh compose.yaml backup.sh) >> "pandary-release-v$VERSION.SHA256SUMS"
+
+      - name: Sign release manifest and checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cosign sign-blob --yes --bundle "pandary-release-v$VERSION.manifest.json.bundle" "pandary-release-v$VERSION.manifest.json"
+          cosign sign-blob --yes --bundle "pandary-release-v$VERSION.SHA256SUMS.bundle" "pandary-release-v$VERSION.SHA256SUMS"
+
+      - name: Publish release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create "v$VERSION" \
+            "pandary-release-v$VERSION.manifest.json" \
+            "pandary-release-v$VERSION.manifest.json.bundle" \
+            "pandary-release-v$VERSION.SHA256SUMS" \
+            "pandary-release-v$VERSION.SHA256SUMS.bundle" \
+            "pandary-server-v$VERSION.tar.gz" \
+            release-assets/install.sh \
+            release-assets/compose.yaml \
+            release-assets/backup.sh \
+            --title "Pandary v$VERSION" --generate-notes --latest

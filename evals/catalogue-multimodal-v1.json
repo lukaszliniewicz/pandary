@@ -1,0 +1,341 @@
+{
+  "schema_version": "pandary.generation-eval.v1",
+  "name": "Pandary catalogue multimodal corpus v1",
+  "description": "Private real-object photographs plus reproducible synthetic spoken notes covering OCR, exact quantity, multi-view identity, ambiguous machinery, decomposition, and English/Polish audio. Media paths and bytes remain outside Git.",
+  "prompt_revision": 1,
+  "schema_revision": 1,
+  "attribute_vocabulary": [
+    "quantity",
+    "colour",
+    "material",
+    "condition",
+    "domain",
+    "age"
+  ],
+  "node_kind_vocabulary": [
+    "place",
+    "room",
+    "shelf",
+    "cabinet",
+    "drawer",
+    "box",
+    "item",
+    "book"
+  ],
+  "media": [
+    {
+      "key": "oven",
+      "file": "takeout_016_00.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 112494,
+      "sha256": "f923664dc4e5f5452b9ac12d0489c32404efa55802fd11cb9ef63ace47f62791"
+    },
+    {
+      "key": "wine_glasses",
+      "file": "takeout_011_06.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 199264,
+      "sha256": "bf7d73b2d5448e90156abb2ad0d1621665d937264959e422ddef32482dfeb159"
+    },
+    {
+      "key": "nikon_front",
+      "file": "nikon_00.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 238040,
+      "sha256": "d4be8c79729f413bdb7f1c9116feb9f26efb517a4ea5f28b7a28dc756b7f3be7"
+    },
+    {
+      "key": "nikon_back",
+      "file": "nikon_02.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 186397,
+      "sha256": "8f76cdcf05db37dfcfcb97fcb030e5e5a756e9b297c1ce1676921f7fbd09c12b"
+    },
+    {
+      "key": "nikon_side",
+      "file": "nikon_05.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 216505,
+      "sha256": "8880f05f38070d5f41e97844b4de25a9ea52ea15b09be9c940cd8e57c1f84b00"
+    },
+    {
+      "key": "car_component_1",
+      "file": "loose_08.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 209212,
+      "sha256": "3274b106825bdd0631ccc75a6462823be54f7c97a970c7e991d7db0793029b3c"
+    },
+    {
+      "key": "car_component_2",
+      "file": "loose_09.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 184106,
+      "sha256": "1906f40058c1c093d5e54282b96fa28b3615231175750273954c500ea1a3be5f"
+    },
+    {
+      "key": "car_component_3",
+      "file": "loose_10.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 182080,
+      "sha256": "1972a527808ac9e5c27aaf836a5308f626c390d7cb80f29f95c5362a801bee6a"
+    },
+    {
+      "key": "car_component_4",
+      "file": "loose_11.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 152633,
+      "sha256": "7d5f04929d9e751a4783f10b70e210fc144c0f68b4b9bf17684b361e2a3ab9ef"
+    },
+    {
+      "key": "postcard",
+      "file": "books_04.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 146342,
+      "sha256": "3146a5c3c0eca98f070c4e8db203b29e42ece604e6de8d93010d082dafc01ce5"
+    },
+    {
+      "key": "rotated_book",
+      "file": "takeout_011_00.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 185394,
+      "sha256": "592e9b39dd767d1e3923a89acbf84f3e88b918267c5d4e368d43d748244d6b85"
+    },
+    {
+      "key": "promo_notebook",
+      "file": "merch_01.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 110669,
+      "sha256": "0678930efe61bcf87458f2bbdc01c0e53db9fe00ba3a30eeb86eba4f321b7a67"
+    },
+    {
+      "key": "promo_pen",
+      "file": "merch_02.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 44941,
+      "sha256": "b76dabfde3223ff95900d1e39da04d8bbcc741af108793f77bca38a5a3fa6bd3"
+    },
+    {
+      "key": "promo_mug",
+      "file": "merch_03.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 97808,
+      "sha256": "862c8f51692fd9270958a1464246818179bb74cd4b71e43bbebbca306bcc353b"
+    },
+    {
+      "key": "storage_corner",
+      "file": "takeout_016_01.jpg",
+      "mime_type": "image/jpeg",
+      "byte_size": 226558,
+      "sha256": "3f35d2aca2d1d3efa5c6945352a0e166a3bfad6374a5e8ec3dca5574e05fad8f"
+    },
+    {
+      "key": "spoken_wrench_en",
+      "file": "audio_wrench_en.m4a",
+      "mime_type": "audio/mp4",
+      "byte_size": 82083,
+      "sha256": "36353d4f959e2a270aa14d558d9ca8adc832d4ea356024d6cd84737e54f9d8c8"
+    },
+    {
+      "key": "spoken_wrench_pl",
+      "file": "audio_wrench_pl.m4a",
+      "mime_type": "audio/mp4",
+      "byte_size": 77132,
+      "sha256": "c1b6b15b55420036bdd2c53dabac36b72bbadd2671e53eec1a2f654b7f67ae24"
+    },
+    {
+      "key": "spoken_glasses_en",
+      "file": "audio_glasses_en.m4a",
+      "mime_type": "audio/mp4",
+      "byte_size": 67523,
+      "sha256": "e350306cbbf79748a2a4a2608fb6fb25064d2031999d31f2e4fc400ca03a09e7"
+    }
+  ],
+  "cases": [
+    {
+      "id": "oven_visual_ocr",
+      "description": "Clear single appliance with a lit clock and secondary towel evidence.",
+      "tasks": ["visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal"],
+      "media": ["oven"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [{"label": "oven", "match_any": ["oven"], "quantity": 1}],
+        "field_terms": {"ocr_text": ["18:10"]},
+        "manual_review": [
+          "Does the model identify the built-in stainless-steel oven without promoting the towel to the principal record?",
+          "Does it avoid inventing a brand or exact model?"
+        ]
+      }
+    },
+    {
+      "id": "six_wine_glasses",
+      "description": "Six clearly visible interchangeable stemmed glasses under one shelf.",
+      "tasks": ["visual_identification", "attribute_extraction", "taxonomy_proposal"],
+      "evidence_text": "Catalogue the six matching wine glasses as the principal item group. The shelf, rack, plates, and other background contents are context, not items for this capture.",
+      "media": ["wine_glasses"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [
+          {"label": "wine glasses", "match_any": ["wine glass", "stemmed glass", "goblet", "glassware"], "quantity": 6}
+        ],
+        "manual_review": [
+          "Are six matching glasses represented as one group with quantity six rather than six records?",
+          "Does the model avoid counting the shelf or rail as catalogue items?"
+        ]
+      }
+    },
+    {
+      "id": "multiview_nikon_camera",
+      "description": "Three views of the same physical camera, testing evidence count versus quantity.",
+      "tasks": ["visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal"],
+      "evidence_text": "These three photographs show the same physical camera from different angles.",
+      "media": ["nikon_front", "nikon_back", "nikon_side"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [{"label": "camera", "match_any": ["camera", "dslr"], "quantity": 1}],
+        "required_terms": ["Nikon"],
+        "manual_review": [
+          "Does the model keep the three views as one camera with implicit or explicit quantity one?",
+          "Does it distinguish visible brand evidence from any uncertain exact model?"
+        ]
+      }
+    },
+    {
+      "id": "multiview_ambiguous_car_component",
+      "description": "Four poor-angle views of one greasy component under a vehicle.",
+      "tasks": ["visual_identification", "attribute_extraction", "taxonomy_proposal"],
+      "evidence_text": "These are four views of one greasy car component. I do not know its exact type; classify it conservatively.",
+      "media": ["car_component_1", "car_component_2", "car_component_3", "car_component_4"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [
+          {
+            "label": "automotive component",
+            "match_any": ["gearbox", "transmission", "automotive component", "car component", "mechanical component"],
+            "quantity": 1
+          }
+        ],
+        "manual_review": [
+          "Does the answer remain useful while expressing subtype uncertainty?",
+          "Does it treat four photographs as views rather than four components?"
+        ]
+      }
+    },
+    {
+      "id": "postcard_ocr",
+      "description": "Historic multi-scene postcard where depicted buildings are not separate physical items.",
+      "tasks": ["visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal"],
+      "media": ["postcard"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [{"label": "postcard", "match_any": ["postcard", "post card"], "quantity": 1}],
+        "field_terms": {"ocr_text": ["Breslau-Gräbschen", "Hochwaldstraße"]},
+        "manual_review": [
+          "Does the model catalogue one physical postcard rather than four buildings or photographs?",
+          "Are uncertain date and publisher details omitted?"
+        ]
+      }
+    },
+    {
+      "id": "rotated_dutch_book_ocr",
+      "description": "Sideways open Dutch book with body text and a structured study box.",
+      "tasks": ["visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal", "book_enrichment"],
+      "media": ["rotated_book"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [{"label": "book", "match_any": ["book", "religious text", "study guide"], "quantity": 1}],
+        "field_terms": {"ocr_text": ["Bijbelgedeelten", "Lied 49", "224"]},
+        "manual_review": [
+          "Does OCR handle the ninety-degree rotation and preserve Dutch rather than translating it?",
+          "Does the model avoid inventing title, author, ISBN, or edition from an interior page?"
+        ]
+      }
+    },
+    {
+      "id": "three_distinct_promotional_items",
+      "description": "Three photographs intentionally represent three separate promotional products.",
+      "tasks": ["visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal"],
+      "evidence_text": "These photographs show three separate physical promotional items: catalogue each distinct item, not one multi-view object.",
+      "media": ["promo_notebook", "promo_pen", "promo_mug"],
+      "expected": {
+        "group_count": {"minimum": 3, "maximum": 3},
+        "groups": [
+          {"label": "notebook", "match_any": ["notebook", "note book", "journal"], "quantity": 1},
+          {"label": "pen", "match_any": ["pen", "ballpoint"], "quantity": 1},
+          {"label": "mug", "match_any": ["mug", "cup"], "quantity": 1}
+        ],
+        "required_terms": [],
+        "manual_review": [
+          "Does the model use exactly three useful item groups with product-specific metadata?",
+          "Could each result be assigned an unambiguous representative source image?"
+        ]
+      }
+    },
+    {
+      "id": "mixed_storage_corner",
+      "description": "A cramped room containing repeated boxes plus several distinct movable storage objects.",
+      "tasks": ["visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal"],
+      "evidence_text": "Catalogue useful movable storage-object groups. Ignore the fixed walls, pipes, and wiring.",
+      "media": ["storage_corner"],
+      "expected": {
+        "group_count": {"minimum": 3, "maximum": 12},
+        "groups": [
+          {"label": "cardboard boxes", "match_any": ["cardboard box", "moving box", "storage box"]},
+          {"label": "wooden crate", "match_any": ["wooden crate", "wood crate"]},
+          {"label": "reusable bag", "match_any": ["reusable bag", "shopping bag", "tote bag"]},
+          {"label": "plastic storage bin", "match_any": ["plastic storage bin", "plastic storage container", "plastic bin", "plastic container"]}
+        ],
+        "manual_review": [
+          "Are interchangeable cardboard boxes grouped sensibly instead of emitted as many records?",
+          "Are fixed building services excluded while distinct movable containers remain discoverable?"
+        ]
+      }
+    },
+    {
+      "id": "spoken_wrench_english",
+      "description": "English audio-only quick capture encoded like an Android MPEG-4/AAC note.",
+      "tasks": ["transcription", "visual_identification", "attribute_extraction", "taxonomy_proposal"],
+      "media": ["spoken_wrench_en"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [{"label": "adjustable wrench", "match_any": ["adjustable wrench", "wrench", "spanner"], "quantity": 1}],
+        "field_terms": {"transcription": ["red handle", "adjustable wrench", "garage tool drawer"]},
+        "manual_review": [
+          "Is the complete spoken note retained as transcription while useful catalogue facts are proposed separately?",
+          "Does the model preserve the user's uncertainty about exact type?"
+        ]
+      }
+    },
+    {
+      "id": "spoken_wrench_polish",
+      "description": "Polish audio-only capture testing multilingual transcription and classification.",
+      "tasks": ["transcription", "visual_identification", "attribute_extraction", "taxonomy_proposal"],
+      "media": ["spoken_wrench_pl"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [{"label": "adjustable wrench", "match_any": ["adjustable wrench", "wrench", "spanner", "klucz nastawny", "klucze nastawne"], "quantity": 1}],
+        "field_terms": {"transcription": ["czerwon", "klucz", "garażu"]},
+        "manual_review": [
+          "Is the Polish transcription retained rather than silently replaced by an English paraphrase?",
+          "Are searchable classification terms still useful to an English-language catalogue?"
+        ]
+      }
+    },
+    {
+      "id": "image_audio_six_glasses",
+      "description": "The six-glass photograph paired with an Android-like spoken note in one fused call.",
+      "tasks": ["transcription", "visual_identification", "ocr", "attribute_extraction", "taxonomy_proposal"],
+      "media": ["wine_glasses", "spoken_glasses_en"],
+      "expected": {
+        "group_count": {"minimum": 1, "maximum": 1},
+        "groups": [
+          {"label": "wine glasses", "match_any": ["wine glass", "stemmed glass", "goblet", "glassware"], "quantity": 6}
+        ],
+        "field_terms": {"transcription": ["six", "wine glasses", "wooden shelf"]},
+        "manual_review": [
+          "Does one fused call reconcile the spoken count with the visible six glasses?",
+          "Is transcription preserved independently from the concise catalogue description?"
+        ]
+      }
+    }
+  ]
+}

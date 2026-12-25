@@ -1,0 +1,105 @@
+[project]
+name = "pandary-workspace"
+version = "0.2.0a1"
+description = "Pandary Python workspace"
+requires-python = ">=3.14,<3.15"
+license = "MIT"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["services/*", "packages/printer-catalog"]
+
+[dependency-groups]
+dev = [
+    "basedpyright==1.40.2",
+    "coverage[toml]>=7.10",
+    "hypothesis>=6.138",
+    "mypy==2.3.0",
+    "polib>=1.2",
+    "pytest>=8.4",
+    "pytest-asyncio>=1.1",
+    "respx>=0.22",
+    "ruff==0.16.1",
+    "types-jsonschema>=4.26.0.20260518",
+    "types-polib>=1.2.0.20261223",
+]
+
+[tool.pytest.ini_options]
+addopts = ["--strict-config", "--strict-markers", "--import-mode=importlib", "-ra"]
+asyncio_mode = "auto"
+testpaths = ["services/api/tests"]
+markers = [
+    "integration: requires external infrastructure such as PostgreSQL",
+    "migration_slot: rewinds the schema, so needs an empty disposable database to itself",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["pandary"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = [
+    "services/api/src",
+    "services/api/tests",
+    "packages/printer-catalog/src",
+    "tools/siglip-embedding-server/src",
+    "tools/siglip-embedding-server/tests",
+]
+extend-exclude = ["graphify-out", ".artifacts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF", "C4", "PIE", "T10", "ISC", "G"]
+
+[tool.ruff.lint.per-file-ignores]
+"services/api/migrations/versions/*.py" = ["E501"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+packages = ["pandary"]
+mypy_path = ["services/api/src"]
+
+[tool.basedpyright]
+include = [
+    "services/api/src",
+    "packages/printer-catalog/src",
+    "scripts",
+    "services/api/tests/test_labels.py",
+    "services/api/tests/test_processing_proposals.py",
+    "services/api/tests/test_reclassification_engine.py",
+    "services/api/tests/integration/test_activity_pagination.py",
+]
+strict = [
+    "services/api/src/pandary/identity",
+    "services/api/src/pandary/administration/passwords.py",
+    "services/api/src/pandary/api/node_access.py",
+    "services/api/src/pandary/api/node_events.py",
+    "services/api/src/pandary/api/node_models.py",
+    "services/api/src/pandary/api/node_reads.py",
+    "services/api/src/pandary/api/reclassification_models.py",
+    "services/api/src/pandary/api/reclassification_values.py",
+    "services/api/src/pandary/label_payload.py",
+    "services/api/src/pandary/domain/operations.py",
+    "services/api/src/pandary/domain/tags.py",
+    "services/api/tests/test_labels.py",
+]
+exclude = ["**/__pycache__", "graphify-out", ".artifacts"]
+pythonVersion = "3.14"
+pythonPlatform = "All"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+extraPaths = ["services/api/src", "packages/printer-catalog/src"]
+reportImportCycles = "error"

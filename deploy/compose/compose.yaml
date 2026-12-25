@@ -1,0 +1,176 @@
+# Pandary behind your own reverse proxy.
+#
+#   echo "PANDARY_ORIGIN=https://pandary.example" > .env
+#   docker compose up -d
+#   docker compose logs migrate      # shows the code for creating the owner account
+#
+# Point the proxy at http://127.0.0.1:8080, and let it pass on X-Forwarded-For. Pandary needs
+# HTTPS: browsers give the camera and secure cookies to HTTPS pages only.
+#
+# `bash backup.sh`, from the same release page, makes backups. Without a proxy or a domain,
+# install.sh is the easier way:
+# https://github.com/lukaszliniewicz/pandary/blob/main/docs/server-installation.md
+name: pandary-compose
+
+x-api: &api
+  image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.1}
+  restart: unless-stopped
+  user: "0:0"
+  cap_drop: [ALL]
+  cap_add: [CHOWN, SETUID, SETGID, SETPCAP]
+  environment: &api-environment
+    PANDARY_ENVIRONMENT: production
+    PANDARY_WEB_ORIGIN: ${PANDARY_ORIGIN:?Write PANDARY_ORIGIN=https://your.address into .env}
+    PANDARY_BROKER_URL: redis://valkey:6379/0
+    PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+    PANDARY_VAULT_ACTIVE_KEY_ID: vault-v1
+    PANDARY_VAULT_KEYRING_FILE: /run/pandary-runtime-secrets/vault_keyring
+    PANDARY_AUTH_ACTIVE_KEY_ID: auth-v1
+    PANDARY_AUTH_KEYRING_FILE: /run/pandary-runtime-secrets/auth_keyring
+    PANDARY_BOOTSTRAP_TOKEN_FILE: /run/pandary-runtime-secrets/bootstrap_token
+    # Where notifications may go on your own network, for example: ntfy.lan, 192.168.1.0/24
+    PANDARY_OUTGOING_PRIVATE_HOSTS: ${PANDARY_OUTGOING_PRIVATE_HOSTS:-}
+  # Reads the database password as root, then runs as Pandary's own unprivileged user.
+  entrypoint:
+    - /bin/sh
+    - -ec
+    - |
+      export PANDARY_DATABASE_URL="postgresql+psycopg://pandary:$$(cat /run/secrets/db_password)@postgres:5432/pandary"
+      exec pandary-container-entrypoint "$$@"
+    - pandary
+  tmpfs:
+    - /run/pandary-runtime-secrets:rw,noexec,nosuid,nodev,size=65536,mode=0700,uid=0,gid=0
+  volumes:
+    - media:/var/lib/pandary/media
+    - secrets:/run/secrets:ro
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+    valkey:
+      condition: service_healthy
+
+services:
+  api:
+    <<: *api
+    command: ["uvicorn", "pandary.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--timeout-graceful-shutdown", "20"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "pandary.worker_entrypoint"]
+
+  dispatcher:
+    <<: *api
+    command: ["python", "-m", "pandary.outbox_dispatcher"]
+
+  maintenance:
+    <<: *api
+    command: ["python", "-m", "pandary.upload_staging_maintenance"]
+    stop_grace_period: 2m
+
+  web:
+    image: ghcr.io/lukaszliniewicz/pandary-web:${PANDARY_VERSION:-0.2.0-alpha.1}
+    restart: unless-stopped
+    ports:
+      - "${PANDARY_BIND:-127.0.0.1:8080}:80"
+    environment:
+      PANDARY_API_UPSTREAM: api:8000
+      # The proxy in front says who is asking, and the limits on sign-in attempts rely on it. When
+      # other devices can reach this port too, write only the proxy's address into .env.
+      PANDARY_WEB_TRUSTED_PROXIES: ${PANDARY_TRUSTED_PROXIES:-private_ranges}
+    security_opt: ["no-new-privileges:true"]
+    depends_on:
+      api:
+        condition: service_healthy
+
+  postgres:
+    image: ghcr.io/lukaszliniewicz/pandary-postgres:${PANDARY_VERSION:-0.2.0-alpha.1}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: pandary
+      POSTGRES_USER: pandary
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - database:/var/lib/postgresql/data
+      - secrets:/run/secrets:ro
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      # Over TCP: the temporary server that initialises the database has only a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pandary", "-d", "pandary"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+
+  valkey:
+    image: valkey/valkey:8.1.1-alpine@sha256:6a57d58c0a37cf7acc3045ac0fd6dd91be339774106ab4d9ca088013a096a99f
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--save", "60", "1000"]
+    volumes:
+      - queue:/data
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Both run once per start and then stop: the first creates the keys, the second updates the
+  # database.
+  secrets:
+    image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.1}
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    command: ["python", "-m", "pandary.compose_setup", "secrets"]
+    volumes:
+      - secrets:/run/secrets
+
+  migrate:
+    <<: *api
+    restart: "no"
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export PANDARY_DATABASE_URL="postgresql+psycopg://pandary:$$(cat /run/secrets/db_password)@postgres:5432/pandary"
+        exec python -m pandary.compose_setup database
+    volumes:
+      - media:/var/lib/pandary/media
+      - secrets:/run/secrets
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # Only backup.sh starts this, to copy files in and out. What it writes is the backup, with the
+  # keys in it, and must not become a log.
+  files:
+    image: ghcr.io/lukaszliniewicz/pandary-api:${PANDARY_VERSION:-0.2.0-alpha.1}
+    profiles: [backup]
+    user: "0:0"
+    network_mode: none
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER]
+    logging:
+      driver: none
+    entrypoint: ["tar", "-C", "/"]
+    volumes:
+      - media:/var/lib/pandary/media
+      - secrets:/run/secrets
+
+volumes:
+  database:
+  media:
+  queue:
+  secrets:

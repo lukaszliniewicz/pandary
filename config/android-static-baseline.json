@@ -1,0 +1,207 @@
+{
+  "findings": {
+    "detekt": [
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/data/SyncedNodePublisher.kt",
+        "lineSha256": "5ef63c2f3b148c1c34bc093f6042655ef9d6ed4f97a57fe7bf136725ebc21ddc",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 2,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/data/category/CategoryRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 4,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/data/search/CatalogueSearchRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 4,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/discovery/PandaryServerDiscovery.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 4,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/media/CameraCaptureState.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/media/SplitCropLocalSource.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/PrintingRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "SwallowedException"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/PrintingRepository.kt",
+        "lineSha256": "f90aa49913977180a1d914c4b9f2ee29f1e180f6f5575fcb220eb9606e94f782",
+        "rule": "SwallowedException"
+      },
+      {
+        "count": 2,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/PrintingRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/PrintingRepository.kt",
+        "lineSha256": "f90aa49913977180a1d914c4b9f2ee29f1e180f6f5575fcb220eb9606e94f782",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/bluetooth/AndroidBlePrinterChannelFactory.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/driver/NiimbotPrinterDriver.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 2,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/driver/PhysicalPrintCoordinator.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/printing/driver/V5gPrinterDriver.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 3,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/AttributeDefinitionAdminRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/AttributeDefinitionAdminRepository.kt",
+        "lineSha256": "fb18cf94ca26c7ee0df17d1dd96e0f19dc20f71f63484e02f83f3fc6050fb2b7",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 6,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/CaptureRecoveryDrainer.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 4,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/CatalogueSyncDrainer.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/CatalogueSyncDrainer.kt",
+        "lineSha256": "8ba54bfd214f886d16d9ed0b9bc29c323b5336ad18a17e3f169cd24e77b3c3a5",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 7,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/MobileBootstrapCoordinator.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/MobileSessionManager.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/PandaryPrinterApi.kt",
+        "lineSha256": "50b610f410ec5ce924cacd638473fa9c5dcb8bd689a7daf486277e61dba2fdef",
+        "rule": "SwallowedException"
+      },
+      {
+        "count": 9,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/PrinterQueueDrainer.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 3,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/PrinterSyncRepository.kt",
+        "lineSha256": "1ab8d6328c95a0078c6f7538d53b5e89671af9a79dde225eb1a08c09c9c2328b",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 15,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/PrinterSyncRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 2,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/sync/ReviewRepository.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 3,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/ui/CaptureRecoveryUiState.kt",
+        "lineSha256": "38e2fab87bd529e755b053be9b481c6d1f3745b556eda3537ce8b7e06b9e1a81",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 2,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/ui/CatalogueSearchCoordinator.kt",
+        "lineSha256": "5ef63c2f3b148c1c34bc093f6042655ef9d6ed4f97a57fe7bf136725ebc21ddc",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 2,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/ui/PandaryViewModel.kt",
+        "lineSha256": "5ef63c2f3b148c1c34bc093f6042655ef9d6ed4f97a57fe7bf136725ebc21ddc",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/ui/screens/CataloguePropertyFilters.kt",
+        "lineSha256": "5ef63c2f3b148c1c34bc093f6042655ef9d6ed4f97a57fe7bf136725ebc21ddc",
+        "rule": "TooGenericExceptionCaught"
+      },
+      {
+        "count": 1,
+        "file": "apps/android/app/src/main/java/io/github/lukaszliniewicz/pandary/ui/screens/CatalogueScreen.kt",
+        "lineSha256": "5ef63c2f3b148c1c34bc093f6042655ef9d6ed4f97a57fe7bf136725ebc21ddc",
+        "rule": "TooGenericExceptionCaught"
+      }
+    ],
+    "ktlint": []
+  },
+  "lastAcceptedAt": "20261007T182142.974126Z",
+  "lastAcceptedReason": "Reviewed Android catch boundaries, print diagnostic helper false positives and bootstrap error redaction; zero formatter debt; see quality policy",
+  "policySha256": "e701901f7f0ff4eb8da482b8b14bd41cdbc393ebd47aa01e410a072f18f113d1",
+  "schemaVersion": 1,
+  "tools": {
+    "detekt": {
+      "sha256": "d46ca62ea4d62769b5d5c3ba94d49fa9b80ba11c7dba74ddb6df7fcc2c19c5fd",
+      "version": "2.0.0-alpha.6"
+    },
+    "ktlint": {
+      "sha256": "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75",
+      "version": "1.8.0"
+    }
+  }
+}

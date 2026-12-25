@@ -1,0 +1,44 @@
+#!/bin/sh
+set -eu
+
+runtime_dir=/run/pandary-runtime-secrets
+
+if [ "$(id -u)" != "0" ]; then
+    printf '%s\n' 'pandary-container-entrypoint: root secret-staging identity is required' >&2
+    exit 70
+fi
+
+# Docker Compose file secrets retain root-only host permissions. Copy only the
+# key material the long-running process must reopen into an ephemeral tmpfs,
+# make that copy readable solely by the application UID, then cross the
+# capability-clearing privilege boundary. Nothing is written to the image
+# layer or a persistent volume.
+install -d -o 0 -g 0 -m 0700 "$runtime_dir"
+for name in vault_keyring auth_keyring; do
+    source=/run/secrets/$name
+    [ -f "$source" ] || {
+        printf 'pandary-container-entrypoint: missing required secret %s\n' "$name" >&2
+        exit 78
+    }
+    install -o 0 -g 0 -m 0400 "$source" "$runtime_dir/$name"
+    chown 10001:10001 "$runtime_dir/$name"
+done
+
+if [ -f /run/secrets/bootstrap_token ]; then
+    install -o 0 -g 0 -m 0400 \
+        /run/secrets/bootstrap_token "$runtime_dir/bootstrap_token"
+    chown 10001:10001 "$runtime_dir/bootstrap_token"
+fi
+
+# Optional human-verification and mail settings. pandaryctl creates the files
+# empty, and an empty file means the feature is off, so only a filled-in one is
+# copied.
+for name in human_verification mail; do
+    if [ -f "/run/secrets/$name" ] && [ -s "/run/secrets/$name" ]; then
+        install -o 0 -g 0 -m 0400 "/run/secrets/$name" "$runtime_dir/$name"
+        chown 10001:10001 "$runtime_dir/$name"
+    fi
+done
+
+chown 10001:10001 "$runtime_dir"
+exec pandary-drop-privileges "$@"

@@ -1,0 +1,43 @@
+{
+	servers {
+		# The API counts sign-in attempts per client network, so it needs the real
+		# client address. Caddy extends X-Forwarded-For only for these peers and
+		# replaces it for everyone else. A directly published web container keeps
+		# the default and trusts nobody; behind the production edge, Compose sets
+		# PANDARY_WEB_TRUSTED_PROXIES to the private ranges the edge sends from.
+		trusted_proxies static {$PANDARY_WEB_TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy {$PANDARY_API_UPSTREAM:api:8000}
+	}
+
+	# Hashed build files never change, so browsers may keep them for a year. A missing
+	# one is a plain 404 rather than the app shell, and is never marked cacheable.
+	handle /_app/immutable/* {
+		root * /srv
+		@present file
+		header @present Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Everything else, the app shell above all, is revalidated on every load so a
+	# deploy shows at once; the ETag keeps an unchanged page to a 304.
+	handle {
+		root * /srv
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}

@@ -1,0 +1,40 @@
+# Add these directives to the CloudPanel site created for the exact Pandary
+# hostname (for example, pandary.example.com). CloudPanel/nginx keeps ownership
+# of public ports 80/443 and the site's certificate; Pandary Caddy is loopback
+# HTTP only at the controller's default 127.0.0.1:18095.
+
+# Pandary limits sign-in, phone pairing and first-owner setup itself, per client
+# network. This zone also sheds a flood of those requests before it reaches the
+# app. `map` and `limit_req_zone` belong in the http context: in CloudPanel's
+# vhost editor, put them above the first `server {` line. Every other request
+# has an empty key, which nginx does not count.
+map $request_uri $pandary_sign_in_client {
+    ~^/api/v1/auth/(?:login|bootstrap|pairing-grants/redeem|password-reset)(?:/confirm)?(?:\?|$) $binary_remote_addr;
+    default "";
+}
+limit_req_zone $pandary_sign_in_client zone=pandary_sign_in:10m rate=10r/m;
+
+# The rest goes inside the site's `server` block for port 443.
+client_max_body_size 256m;
+
+location / {
+    limit_req zone=pandary_sign_in burst=20 nodelay;
+    limit_req_status 429;
+    proxy_pass http://127.0.0.1:18095;
+    proxy_http_version 1.1;
+    proxy_set_header Host $server_name;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Host $server_name;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-Port 443;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_request_buffering off;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+}
+
+add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+add_header X-Content-Type-Options "nosniff" always;
+add_header X-Frame-Options "DENY" always;

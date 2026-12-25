@@ -1,0 +1,56 @@
+name: Bug report
+description: Something in Pandary does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please remove passwords, tokens, setup codes and personal records from anything you paste or attach. Report security problems [privately](https://github.com/lukaszliniewicz/pandary/security/advisories/new).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Say what you expected as well.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can I reproduce it?
+      placeholder: |
+        1. Open ...
+        2. Choose ...
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where did it happen?
+      multiple: true
+      options:
+        - Web app
+        - Android app
+        - Server or API
+        - Installation, backup or upgrade
+        - Label printing
+        - MCP or integrations
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Whatever applies of server operating system, browser, phone and Android version, printer, AI provider and model.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: For an installed server, `sudo pandaryctl doctor` and `sudo pandaryctl logs api worker` are the most useful.
+      render: text

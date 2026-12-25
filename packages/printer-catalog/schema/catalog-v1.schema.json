@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pandary.app/schemas/printer-catalog-v1.json",
+  "title": "Pandary printer catalogue v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_revision",
+    "source",
+    "stats",
+    "models",
+    "paper_presets",
+    "media_presets",
+    "transport_policies",
+    "unsupported_devices"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "catalog_revision": { "type": "string", "minLength": 1 },
+    "source": { "type": "object" },
+    "stats": { "type": "object" },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "vendor",
+          "display_name",
+          "protocol",
+          "transport",
+          "geometry",
+          "image_pipeline",
+          "capabilities",
+          "detection_rules",
+          "paper_preset_keys",
+          "android_support"
+        ],
+        "properties": {
+          "key": { "type": "string", "minLength": 1 },
+          "vendor": { "type": "string", "minLength": 1 },
+          "display_name": { "type": "string", "minLength": 1 },
+          "marketing_name": { "type": ["string", "null"] },
+          "profile_key": { "type": ["string", "null"] },
+          "protocol": {
+            "type": "object",
+            "required": ["family", "variant"],
+            "properties": {
+              "family": { "type": "string", "minLength": 1 },
+              "variant": { "type": ["string", "null"] }
+            }
+          },
+          "transport": {
+            "type": "object",
+            "required": ["kind", "chunk_size", "delay_ms"],
+            "properties": {
+              "kind": { "enum": ["ble", "bluetooth_classic"] },
+              "chunk_size": { "type": "integer", "minimum": 1 },
+              "delay_ms": { "type": "integer", "minimum": 0 }
+            }
+          },
+          "geometry": {
+            "type": "object",
+            "required": [
+              "dpi",
+              "head_width_dots",
+              "printable_width_dots",
+              "left_offset_dots",
+              "max_feed_dots"
+            ],
+            "properties": {
+              "dpi": { "type": "integer", "minimum": 1 },
+              "head_width_dots": { "type": "integer", "minimum": 1 },
+              "printable_width_dots": { "type": "integer", "minimum": 1 },
+              "left_offset_dots": { "type": "integer", "minimum": 0 },
+              "max_feed_dots": { "type": ["integer", "null"], "minimum": 1 }
+            }
+          },
+          "image_pipeline": { "type": "object" },
+          "capabilities": { "type": "object" },
+          "detection_rules": { "type": "array" },
+          "paper_preset_keys": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "origin_app_packages": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "android_support": {
+            "enum": ["catalogued", "implemented", "experimental", "verified"]
+          }
+        }
+      }
+    },
+    "paper_presets": { "type": "object" },
+    "media_presets": { "type": "array" },
+    "transport_policies": { "type": "object" },
+    "unsupported_devices": { "type": "array" }
+  }
+}

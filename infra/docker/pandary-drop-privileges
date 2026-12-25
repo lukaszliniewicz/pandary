@@ -1,0 +1,26 @@
+#!/bin/sh
+set -eu
+
+# Local Docker Compose implements file-backed secrets as bind mounts, so their
+# root:root 0600 host mode is preserved instead of honoring per-service uid/mode
+# metadata. Start the tiny secret-loading shell as root, then irrevocably drop
+# to the image's unprivileged application identity before executing any Pandary
+# process. Refuse every unexpected caller identity.
+if [ "$(id -u)" = "0" ]; then
+    exec setpriv \
+        --reuid=10001 \
+        --regid=10001 \
+        --init-groups \
+        --bounding-set=-all \
+        --inh-caps=-all \
+        --ambient-caps=-all \
+        --no-new-privs \
+        -- "$@"
+fi
+
+if [ "$(id -u)" != "10001" ] || [ "$(id -g)" != "10001" ]; then
+    printf '%s\n' 'pandary-drop-privileges: unexpected caller identity' >&2
+    exit 70
+fi
+
+exec "$@"

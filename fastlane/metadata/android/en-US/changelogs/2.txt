@@ -1,0 +1,1 @@
+The first public release. The app speaks English and Polish, and has a layout for tablets.

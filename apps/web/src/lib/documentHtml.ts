@@ -1,0 +1,4 @@
+/** Server-sanitized pages get an additional, scriptless rendering boundary. */
+export function documentFrame(html: string): string {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; form-action 'none'; base-uri 'none'"><style>html{color-scheme:light}body{margin:0;padding:20px;font:16px/1.6 system-ui,sans-serif;color:#20242c;background:#fff;overflow-wrap:anywhere}table{border-collapse:collapse;max-width:100%;font-size:14px}th,td{border:1px solid #c4cad2;padding:6px 10px;text-align:left;vertical-align:top}th{background:#f0f2f5}pre{white-space:pre-wrap}h1,h2,h3{line-height:1.3}blockquote{border-left:3px solid #bcc3cf;padding-left:14px;margin-left:0}</style></head><body>${html}</body></html>`;
+}

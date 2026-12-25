@@ -1,0 +1,213 @@
+# Source-build development stack. Production installs use the digest-pinned
+# bundle under deploy/production and its file-backed keyrings. The project name differs
+# from production so that both can run on one machine.
+name: pandary-dev
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: infra/docker/postgres.Dockerfile
+    image: pandary-postgres:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PANDARY_DB_NAME:-pandary}
+      POSTGRES_USER: ${PANDARY_DB_USER:-pandary}
+      POSTGRES_PASSWORD: ${PANDARY_DB_PASSWORD:-pandary}
+    ports:
+      - "127.0.0.1:${PANDARY_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server that initialises the database has only a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--save", "60", "1000"]
+    ports:
+      - "127.0.0.1:${PANDARY_VALKEY_PORT:-6379}:6379"
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    profiles: ["maintenance"]
+    image: pandary-api:latest
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    command: ["alembic", "-c", "services/api/alembic.ini", "upgrade", "head"]
+    environment:
+      PANDARY_ENVIRONMENT: ${PANDARY_ENVIRONMENT:-development}
+      PANDARY_DATABASE_URL: postgresql+psycopg://${PANDARY_DB_USER:-pandary}:${PANDARY_DB_PASSWORD:-pandary}@postgres:5432/${PANDARY_DB_NAME:-pandary}
+      PANDARY_SECRET_KEY: ${PANDARY_SECRET_KEY:-development-only-change-me}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    image: pandary-api:latest
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    restart: unless-stopped
+    environment:
+      PANDARY_ENVIRONMENT: ${PANDARY_ENVIRONMENT:-development}
+      PANDARY_API_HOST: 0.0.0.0
+      PANDARY_API_PORT: 8000
+      PANDARY_WEB_ORIGIN: ${PANDARY_PUBLIC_ORIGIN:-http://localhost:8080}
+      PANDARY_DATABASE_URL: postgresql+psycopg://${PANDARY_DB_USER:-pandary}:${PANDARY_DB_PASSWORD:-pandary}@postgres:5432/${PANDARY_DB_NAME:-pandary}
+      PANDARY_BROKER_URL: redis://valkey:6379/0
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+      PANDARY_DISCOVERY_ENABLED: "false"
+      PANDARY_SECRET_KEY: ${PANDARY_SECRET_KEY:-development-only-change-me}
+      PANDARY_GOOGLE_BOOKS_API_KEY: ${PANDARY_GOOGLE_BOOKS_API_KEY:-}
+      PANDARY_OPEN_LIBRARY_CONTACT: ${PANDARY_OPEN_LIBRARY_CONTACT:-}
+      PANDARY_JINA_API_KEY: ${PANDARY_JINA_API_KEY:-}
+      PANDARY_OUTGOING_PRIVATE_HOSTS: ${PANDARY_OUTGOING_PRIVATE_HOSTS:-}
+      # Optional sign-in check: off, or turnstile with both keys.
+      PANDARY_HUMAN_VERIFICATION: ${PANDARY_HUMAN_VERIFICATION:-off}
+      PANDARY_TURNSTILE_SITE_KEY: ${PANDARY_TURNSTILE_SITE_KEY:-}
+      PANDARY_TURNSTILE_SECRET_KEY: ${PANDARY_TURNSTILE_SECRET_KEY:-}
+    volumes:
+      - media-data:/var/lib/pandary/media
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=2)"
+        ]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+  worker:
+    image: pandary-api:latest
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "pandary.worker_entrypoint"]
+    environment:
+      PANDARY_ENVIRONMENT: ${PANDARY_ENVIRONMENT:-development}
+      PANDARY_DATABASE_URL: postgresql+psycopg://${PANDARY_DB_USER:-pandary}:${PANDARY_DB_PASSWORD:-pandary}@postgres:5432/${PANDARY_DB_NAME:-pandary}
+      PANDARY_BROKER_URL: redis://valkey:6379/0
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+      PANDARY_SECRET_KEY: ${PANDARY_SECRET_KEY:-development-only-change-me}
+      PANDARY_GOOGLE_BOOKS_API_KEY: ${PANDARY_GOOGLE_BOOKS_API_KEY:-}
+      PANDARY_OPEN_LIBRARY_CONTACT: ${PANDARY_OPEN_LIBRARY_CONTACT:-}
+      PANDARY_JINA_API_KEY: ${PANDARY_JINA_API_KEY:-}
+      PANDARY_OUTGOING_PRIVATE_HOSTS: ${PANDARY_OUTGOING_PRIVATE_HOSTS:-}
+    volumes:
+      - media-data:/var/lib/pandary/media
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  dispatcher:
+    image: pandary-api:latest
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    restart: unless-stopped
+    command: ["python", "-m", "pandary.outbox_dispatcher"]
+    environment:
+      PANDARY_ENVIRONMENT: ${PANDARY_ENVIRONMENT:-development}
+      PANDARY_DATABASE_URL: postgresql+psycopg://${PANDARY_DB_USER:-pandary}:${PANDARY_DB_PASSWORD:-pandary}@postgres:5432/${PANDARY_DB_NAME:-pandary}
+      PANDARY_BROKER_URL: redis://valkey:6379/0
+      PANDARY_SECRET_KEY: ${PANDARY_SECRET_KEY:-development-only-change-me}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  maintenance:
+    image: pandary-api:latest
+    build:
+      context: .
+      dockerfile: infra/docker/api.Dockerfile
+    restart: unless-stopped
+    stop_grace_period: 2m
+    command: ["python", "-m", "pandary.upload_staging_maintenance"]
+    environment:
+      PANDARY_ENVIRONMENT: ${PANDARY_ENVIRONMENT:-development}
+      PANDARY_DATABASE_URL: postgresql+psycopg://${PANDARY_DB_USER:-pandary}:${PANDARY_DB_PASSWORD:-pandary}@postgres:5432/${PANDARY_DB_NAME:-pandary}
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+    volumes:
+      - media-data:/var/lib/pandary/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    image: pandary-web:latest
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      PANDARY_API_UPSTREAM: api:8000
+    ports:
+      - "${PANDARY_HTTP_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  discovery:
+    profiles: ["lan-discovery"]
+    image: pandary-api:latest
+    restart: unless-stopped
+    command: ["python", "-m", "pandary.discovery"]
+    network_mode: host
+    environment:
+      PANDARY_ENVIRONMENT: production
+      PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+      PANDARY_DISCOVERY_ENABLED: "true"
+      PANDARY_DISCOVERY_SERVICE_NAME: ${PANDARY_DISCOVERY_SERVICE_NAME:-Pandary}
+      PANDARY_DISCOVERY_SCHEME: ${PANDARY_DISCOVERY_SCHEME:-https}
+      PANDARY_DISCOVERY_PORT: ${PANDARY_DISCOVERY_PORT:-443}
+      PANDARY_DISCOVERY_ORIGIN: ${PANDARY_DISCOVERY_ORIGIN:-}
+      PANDARY_DISCOVERY_ADDRESSES: ${PANDARY_DISCOVERY_ADDRESSES:-}
+    volumes:
+      - media-data:/var/lib/pandary/media:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+
+volumes:
+  postgres-data:
+  valkey-data:
+  media-data:

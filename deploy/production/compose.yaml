@@ -1,0 +1,265 @@
+# Pandary production distribution. This file deliberately contains no local-build directives
+# and no image tags: every image reference is supplied by a verified release
+# manifest as an immutable `repository@sha256:...` value.
+name: pandary
+
+# Compose `secrets: file` bind mounts are not relabeled on SELinux hosts, so a
+# protected root-owned file can remain `user_tmp_t` and be unreadable to
+# `container_t`. Bind only the exact required files and apply Docker's shared
+# `z` relabel; the root-only staging shell still reads the retained 0600 files
+# before each final command drops to the application identity.
+x-api-media-volume: &api_media_volume ${PANDARY_MEDIA_DATA_DIR:?Set by pandaryctl}:/var/lib/pandary/media:z
+x-db-password-mount: &db_password_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/db_password:/run/secrets/db_password:ro,z
+x-legacy-secret-mount: &legacy_secret_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/legacy_secret:/run/secrets/legacy_secret:ro,z
+x-vault-keyring-mount: &vault_keyring_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/vault_keyring.json:/run/secrets/vault_keyring:ro,z
+x-auth-keyring-mount: &auth_keyring_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/auth_keyring.json:/run/secrets/auth_keyring:ro,z
+x-google-books-api-key-mount: &google_books_api_key_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/google_books_api_key:/run/secrets/google_books_api_key:ro,z
+x-jina-api-key-mount: &jina_api_key_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/jina_api_key:/run/secrets/jina_api_key:ro,z
+x-bootstrap-token-mount: &bootstrap_token_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/bootstrap_token:/run/secrets/bootstrap_token:ro,z
+x-human-verification-mount: &human_verification_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/human_verification.json:/run/secrets/human_verification:ro,z
+x-mail-mount: &mail_mount ${PANDARY_SECRETS_DIR:?Set by pandaryctl}/mail.json:/run/secrets/mail:ro,z
+
+x-api-runtime: &api-runtime
+  image: ${PANDARY_API_IMAGE:?Run pandaryctl install with a verified release manifest.}
+  restart: unless-stopped
+  user: "0:0"
+  cap_drop: [ALL]
+  cap_add: [CHOWN, SETUID, SETGID, SETPCAP]
+  environment:
+    PANDARY_ENVIRONMENT: production
+    PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+    PANDARY_API_HOST: 0.0.0.0
+    PANDARY_API_PORT: 8000
+    PANDARY_WEB_ORIGIN: ${PANDARY_PUBLIC_ORIGIN:?Set an HTTPS public origin in /etc/pandary/runtime.env.}
+    PANDARY_BROKER_URL: redis://valkey:6379/0
+    PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+    PANDARY_DISCOVERY_ENABLED: "false"
+    PANDARY_VAULT_ACTIVE_KEY_ID: ${PANDARY_VAULT_ACTIVE_KEY_ID:-vault-v1}
+    PANDARY_VAULT_KEYRING_FILE: /run/pandary-runtime-secrets/vault_keyring
+    PANDARY_AUTH_ACTIVE_KEY_ID: ${PANDARY_AUTH_ACTIVE_KEY_ID:-auth-v1}
+    PANDARY_AUTH_KEYRING_FILE: /run/pandary-runtime-secrets/auth_keyring
+    PANDARY_ALLOW_INSECURE_LAN: ${PANDARY_ALLOW_INSECURE_LAN:-false}
+    PANDARY_OPEN_LIBRARY_CONTACT: ${PANDARY_OPEN_LIBRARY_CONTACT:-}
+    PANDARY_OUTGOING_PRIVATE_HOSTS: ${PANDARY_OUTGOING_PRIVATE_HOSTS:-}
+  entrypoint: ["/bin/sh", "-ec"]
+  tmpfs:
+    - /run/pandary-runtime-secrets:rw,noexec,nosuid,nodev,size=65536,mode=0700,uid=0,gid=0
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  depends_on:
+    postgres:
+      condition: service_healthy
+    valkey:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: ${PANDARY_POSTGRES_IMAGE:?Run pandaryctl install with a verified release manifest.}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PANDARY_DB_NAME:-pandary}
+      POSTGRES_USER: ${PANDARY_DB_USER:-pandary}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - ${PANDARY_POSTGRES_DATA_DIR:?Set by pandaryctl}:/var/lib/postgresql/data:Z
+      - *db_password_mount
+    healthcheck:
+      # Over TCP: the temporary server that initialises the database has only a socket.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  valkey:
+    image: ${PANDARY_VALKEY_IMAGE:?Run pandaryctl install with a verified release manifest.}
+    restart: unless-stopped
+    command: ["valkey-server", "--appendonly", "yes", "--save", "60", "1000"]
+    volumes:
+      - ${PANDARY_VALKEY_DATA_DIR:?Set by pandaryctl}:/data:Z
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    security_opt:
+      - no-new-privileges:true
+
+  migrate:
+    <<: *api-runtime
+    profiles: ["maintenance"]
+    restart: "no"
+    environment:
+      PANDARY_ENVIRONMENT: production
+      PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+    volumes:
+      - *db_password_mount
+    command:
+      - |
+        export PANDARY_DATABASE_URL="postgresql+psycopg://${PANDARY_DB_USER:-pandary}:$$(cat /run/secrets/db_password)@postgres:5432/${PANDARY_DB_NAME:-pandary}"
+        exec pandary-drop-privileges alembic -c services/api/alembic.ini upgrade head
+
+  api:
+    <<: *api-runtime
+    environment:
+      PANDARY_ENVIRONMENT: production
+      PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+      PANDARY_API_HOST: 0.0.0.0
+      PANDARY_API_PORT: 8000
+      PANDARY_WEB_ORIGIN: ${PANDARY_PUBLIC_ORIGIN:?Set an HTTPS public origin in /etc/pandary/runtime.env.}
+      PANDARY_BROKER_URL: redis://valkey:6379/0
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+      PANDARY_DISCOVERY_ENABLED: "false"
+      PANDARY_VAULT_ACTIVE_KEY_ID: ${PANDARY_VAULT_ACTIVE_KEY_ID:-vault-v1}
+      PANDARY_VAULT_KEYRING_FILE: /run/pandary-runtime-secrets/vault_keyring
+      PANDARY_AUTH_ACTIVE_KEY_ID: ${PANDARY_AUTH_ACTIVE_KEY_ID:-auth-v1}
+      PANDARY_AUTH_KEYRING_FILE: /run/pandary-runtime-secrets/auth_keyring
+      PANDARY_ALLOW_INSECURE_LAN: ${PANDARY_ALLOW_INSECURE_LAN:-false}
+      PANDARY_OPEN_LIBRARY_CONTACT: ${PANDARY_OPEN_LIBRARY_CONTACT:-}
+      PANDARY_OUTGOING_PRIVATE_HOSTS: ${PANDARY_OUTGOING_PRIVATE_HOSTS:-}
+      PANDARY_BOOTSTRAP_TOKEN_FILE: /run/pandary-runtime-secrets/bootstrap_token
+      # Optional Turnstile and mail settings; an empty file leaves each feature off.
+      PANDARY_HUMAN_VERIFICATION_FILE: /run/pandary-runtime-secrets/human_verification
+      PANDARY_MAIL_FILE: /run/pandary-runtime-secrets/mail
+    volumes:
+      - *api_media_volume
+      - *db_password_mount
+      - *legacy_secret_mount
+      - *vault_keyring_mount
+      - *auth_keyring_mount
+      - *google_books_api_key_mount
+      - *jina_api_key_mount
+      - *bootstrap_token_mount
+      - *human_verification_mount
+      - *mail_mount
+    command:
+      - |
+        export PANDARY_DATABASE_URL="postgresql+psycopg://${PANDARY_DB_USER:-pandary}:$$(cat /run/secrets/db_password)@postgres:5432/${PANDARY_DB_NAME:-pandary}"
+        export PANDARY_SECRET_KEY="$$(cat /run/secrets/legacy_secret)"
+        if test -s /run/secrets/google_books_api_key; then export PANDARY_GOOGLE_BOOKS_API_KEY="$$(cat /run/secrets/google_books_api_key)"; fi
+        if test -s /run/secrets/jina_api_key; then export PANDARY_JINA_API_KEY="$$(cat /run/secrets/jina_api_key)"; fi
+        exec pandary-container-entrypoint uvicorn pandary.main:app --host 0.0.0.0 --port 8000 --no-access-log --timeout-graceful-shutdown 20
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=2)"]
+      interval: 10s
+      timeout: 4s
+      retries: 12
+      start_period: 15s
+
+  worker:
+    <<: *api-runtime
+    volumes:
+      - *api_media_volume
+      - *db_password_mount
+      - *legacy_secret_mount
+      - *vault_keyring_mount
+      - *auth_keyring_mount
+      - *google_books_api_key_mount
+      - *jina_api_key_mount
+      - *mail_mount
+    command:
+      - |
+        export PANDARY_DATABASE_URL="postgresql+psycopg://${PANDARY_DB_USER:-pandary}:$$(cat /run/secrets/db_password)@postgres:5432/${PANDARY_DB_NAME:-pandary}"
+        export PANDARY_SECRET_KEY="$$(cat /run/secrets/legacy_secret)"
+        export PANDARY_MAIL_FILE=/run/pandary-runtime-secrets/mail
+        if test -s /run/secrets/google_books_api_key; then export PANDARY_GOOGLE_BOOKS_API_KEY="$$(cat /run/secrets/google_books_api_key)"; fi
+        if test -s /run/secrets/jina_api_key; then export PANDARY_JINA_API_KEY="$$(cat /run/secrets/jina_api_key)"; fi
+        exec pandary-container-entrypoint python -m pandary.worker_entrypoint
+
+  dispatcher:
+    <<: *api-runtime
+    environment:
+      PANDARY_ENVIRONMENT: production
+      PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+      PANDARY_BROKER_URL: redis://valkey:6379/0
+    volumes:
+      - *db_password_mount
+    command:
+      - |
+        export PANDARY_DATABASE_URL="postgresql+psycopg://${PANDARY_DB_USER:-pandary}:$$(cat /run/secrets/db_password)@postgres:5432/${PANDARY_DB_NAME:-pandary}"
+        exec pandary-drop-privileges python -m pandary.outbox_dispatcher
+
+  maintenance:
+    <<: *api-runtime
+    stop_grace_period: 2m
+    environment:
+      PANDARY_ENVIRONMENT: production
+      PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+    volumes:
+      - *api_media_volume
+      - *db_password_mount
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      - |
+        export PANDARY_DATABASE_URL="postgresql+psycopg://${PANDARY_DB_USER:-pandary}:$$(cat /run/secrets/db_password)@postgres:5432/${PANDARY_DB_NAME:-pandary}"
+        exec pandary-drop-privileges python -m pandary.upload_staging_maintenance
+
+  web:
+    image: ${PANDARY_WEB_IMAGE:?Run pandaryctl install with a verified release manifest.}
+    restart: unless-stopped
+    environment:
+      PANDARY_API_UPSTREAM: api:8000
+      # Only the edge reaches this container, so it may extend the edge's
+      # X-Forwarded-For. The API needs the client address for sign-in limits.
+      PANDARY_WEB_TRUSTED_PROXIES: private_ranges
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+
+  edge:
+    image: ${PANDARY_CADDY_IMAGE:?Run pandaryctl install with a verified release manifest.}
+    restart: unless-stopped
+    ports:
+      # pandaryctl persists complete address:host-port prefixes in runtime.env.
+      # Keep Caddy on its conventional container listeners; a high host port
+      # therefore renders as 0.0.0.0:18493:443, never an invalid fourth field.
+      - "${PANDARY_HTTP_BIND:-0.0.0.0:80}:80"
+      - "${PANDARY_HTTPS_BIND:-0.0.0.0:443}:443"
+    volumes:
+      - ${PANDARY_CONFIG_DIR:?Set by pandaryctl}/Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      # Only this non-secret child directory is exposed to the public edge.
+      # Never mount /etc/pandary: it contains runtime configuration and secrets.
+      - ${PANDARY_CONFIG_DIR:?Set by pandaryctl}/public:/srv/pandary-public:ro,Z
+      - ${PANDARY_CADDY_DATA_DIR:?Set by pandaryctl}:/data:Z
+      - ${PANDARY_CADDY_CONFIG_DIR:?Set by pandaryctl}:/config:Z
+    depends_on:
+      web:
+        condition: service_started
+    security_opt:
+      - no-new-privileges:true
+
+  discovery:
+    image: ${PANDARY_API_IMAGE:?Run pandaryctl install with a verified release manifest.}
+    restart: unless-stopped
+    command: ["python", "-m", "pandary.discovery"]
+    network_mode: host
+    environment:
+      PANDARY_ENVIRONMENT: production
+      PANDARY_LOG_LEVEL: ${PANDARY_LOG_LEVEL:-INFO}
+      PANDARY_MEDIA_ROOT: /var/lib/pandary/media
+      PANDARY_DISCOVERY_ENABLED: ${PANDARY_DISCOVERY_ENABLED:-true}
+      PANDARY_DISCOVERY_SERVICE_NAME: ${PANDARY_DISCOVERY_SERVICE_NAME:-Pandary}
+      PANDARY_DISCOVERY_SCHEME: ${PANDARY_DISCOVERY_SCHEME:-https}
+      PANDARY_DISCOVERY_PORT: ${PANDARY_DISCOVERY_PORT:-443}
+      # A canonical HTTPS origin is a hint only. Android still validates the
+      # certificate/pairing material and never treats mDNS as an authority.
+      PANDARY_DISCOVERY_ORIGIN: ${PANDARY_DISCOVERY_ORIGIN:-}
+      PANDARY_DISCOVERY_ADDRESSES: ${PANDARY_DISCOVERY_ADDRESSES:-}
+    volumes:
+      - ${PANDARY_MEDIA_DATA_DIR:?Set by pandaryctl}:/var/lib/pandary/media:ro,z
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    depends_on:
+      api:
+        condition: service_healthy
+      edge:
+        condition: service_started

@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Pandary",
+  "short_name": "Pandary",
+  "description": "A directory for the physical things you own and use.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#232127",
+  "theme_color": "#7858a6",
+  "icons": [
+    {
+      "src": "/brand/pandary-app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/brand/pandary-app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

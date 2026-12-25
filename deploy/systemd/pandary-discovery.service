@@ -1,0 +1,28 @@
+[Unit]
+Description=Pandary LAN discovery announcer
+After=network-online.target pandary-api.service
+Wants=network-online.target
+Requires=pandary-api.service
+
+[Service]
+Type=simple
+User=pandary
+Group=pandary
+WorkingDirectory=/opt/pandary/current
+EnvironmentFile=/etc/pandary/pandary-discovery.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/pandary/current/.venv/bin/python -m pandary.discovery
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=15
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/var/lib/pandary/media
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

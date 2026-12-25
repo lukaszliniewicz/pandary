@@ -1,0 +1,24 @@
+# Changelog
+
+This file lists the changes that matter to people who run or use Pandary, newest version
+first. It starts with the first public release.
+
+Each version has the headings it needs from this list: Added, Changed, Fixed, Removed,
+Security, and **Before you upgrade** for anything an operator has to do.
+
+## 0.2.0-alpha.1
+
+The first public release: the server with its web app, and the Android app.
+
+### Added
+
+- Records with photos, voice and written notes, properties, categories and tags, in
+  places inside places. The Android app works without a connection.
+- Search by words, and with a model by meaning and by photo.
+- Loans, warranties, service dates, stock with a shopping list, and things made of parts.
+- Suggestions from a model of your choice, which wait for your decision.
+- Requests in plain words, with a plan to approve before anything changes.
+- Accounts, workspaces and roles, two-step sign-in, and links that show one record.
+- Labels for Bluetooth label printers.
+- CSV in and out, a full export, and an MCP endpoint for assistants.
+- English and Polish.

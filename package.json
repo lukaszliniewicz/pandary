@@ -1,0 +1,24 @@
+{
+  "name": "pandary",
+  "version": "0.2.0-alpha.1",
+  "private": true,
+  "description": "A directory for physical things.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @pandary/web dev",
+    "build": "pnpm --recursive build",
+    "check": "pnpm --recursive check",
+    "test": "pnpm --recursive test",
+    "format": "pnpm --recursive format",
+    "lint": "pnpm --filter @pandary/web lint",
+    "knip": "knip",
+    "check:static": "uv run --locked --all-packages python scripts/static_checks.py"
+  },
+  "devDependencies": {
+    "knip": "6.39.0"
+  }
+}

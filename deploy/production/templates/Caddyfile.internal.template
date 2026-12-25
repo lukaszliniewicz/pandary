@@ -1,0 +1,39 @@
+{
+	# IP-address clients commonly omit TLS SNI. Select the exact certificate
+	# named by the paired origin instead of failing the handshake.
+	default_sni {{TLS_SERVER_NAME}}
+}
+
+{{SITE_ADDRESS}} {
+	tls internal
+	encode zstd gzip
+	handle /pandary-local-ca.pem {
+		root * /data/caddy/pki/authorities/local
+		rewrite * /root.crt
+		header {
+			Content-Type "application/x-pem-file"
+			Content-Disposition "attachment; filename=pandary-local-ca.pem"
+			Cache-Control "no-store"
+			X-Content-Type-Options "nosniff"
+		}
+		file_server
+	}
+	handle /pandary-pairing.txt {
+		root * /srv/pandary-public
+		header {
+			Content-Type "text/plain; charset=utf-8"
+			Cache-Control "no-store"
+			X-Content-Type-Options "nosniff"
+		}
+		file_server
+	}
+	handle {
+		reverse_proxy web:80
+	}
+	header {
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}

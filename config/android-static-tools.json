@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "timeoutSeconds": 300,
+  "tools": {
+    "ktlint": {
+      "version": "1.8.0",
+      "downloadAsset": "ktlint",
+      "filename": "ktlint-1.8.0",
+      "url": "https://github.com/ktlint/ktlint/releases/download/1.8.0/ktlint",
+      "sha256": "a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75"
+    },
+    "detekt": {
+      "version": "2.0.0-alpha.6",
+      "downloadAsset": "detekt-cli-2.0.0-alpha.6-all.jar",
+      "filename": "detekt-cli-2.0.0-alpha.6-all.jar",
+      "url": "https://github.com/detekt/detekt/releases/download/v2.0.0-alpha.6/detekt-cli-2.0.0-alpha.6-all.jar",
+      "sha256": "d46ca62ea4d62769b5d5c3ba94d49fa9b80ba11c7dba74ddb6df7fcc2c19c5fd"
+    }
+  }
+}

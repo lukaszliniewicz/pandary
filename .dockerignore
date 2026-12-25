@@ -1,0 +1,33 @@
+.git
+.github
+.idea
+.vscode
+.venv
+**/__pycache__
+**/.mypy_cache
+**/.pytest_cache
+**/.pyright
+**/.ruff_cache
+**/.svelte-kit
+**/.vite
+**/node_modules
+**/dist
+**/build
+.coverage
+.env
+.env.*
+data
+media
+backups
+playwright-report
+test-results
+
+# Private maintainer plans, evaluation reports and local acceptance evidence.
+.artifacts
+graphify-out
+docs/private
+docs/benchmarks
+
+# Pictures and texts for people, not for a build
+assets/screenshots
+fastlane

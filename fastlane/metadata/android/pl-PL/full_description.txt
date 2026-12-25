@@ -1,0 +1,18 @@
+Pandary pamięta, co masz i gdzie to leży. Zrób zdjęcie, powiedz, co wiesz, i zajmij się czymś innym. Później znajdziesz rzecz po nazwie, wyglądzie, pudełku, w którym leży, albo po mglistym wspomnieniu, do czego służyła.
+
+To aplikacja na telefon do serwera, który prowadzisz samodzielnie. Działa bez połączenia: to, co dodasz, zostaje w telefonie i trafia na serwer, gdy tylko będzie dostępny.
+
+<ul>
+<li>Zdjęcia z kilku stron, notatki głosowe i pisane, kody kreskowe książek</li>
+<li>Miejsca w miejscach: dom, pokój, półka, pudełko</li>
+<li>Etykieta z drukarki Bluetooth na pudełku, którą telefon skanuje, żeby pokazać, co jest w środku; albo krótki numer napisany ręcznie</li>
+<li>Wypożyczenia, gwarancje, terminy przeglądów, zapasy i lista zakupów</li>
+<li>Rzeczy złożone z innych rzeczy</li>
+<li>Wyszukiwanie po słowach, a z modelem na serwerze także po znaczeniu i po zdjęciu</li>
+</ul>
+
+Aplikacja łączy się tylko z Twoim serwerem. Nie ma reklam ani śledzenia.
+
+Potrzebny jest serwer Pandary w wersji 0.2.0 lub nowszej. Działa na Linuksie z Dockerem; instrukcja jest pod adresem https://github.com/lukaszliniewicz/pandary
+
+Pandary to wersja alfa. Rób kopie zapasowe i nie trzymaj tylko tutaj danych, których nie da się odtworzyć.

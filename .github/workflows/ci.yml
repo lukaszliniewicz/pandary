@@ -1,0 +1,350 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.29"
+          enable-cache: true
+
+      - name: Install Python and locked dependencies
+        run: |
+          uv python install 3.14
+          uv sync --locked --all-packages
+
+      - name: Lint, type-check, and test
+        run: |
+          uv run --locked --all-packages python scripts/static_checks.py --group python
+          uv run --locked --all-packages python -m pytest -m "not integration"
+          uv run --locked --all-packages python -m pytest scripts
+
+      - name: Verify generated OpenAPI without changing source
+        run: uv run --locked --all-packages python scripts/export_openapi.py --check
+
+  postgres-integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    env:
+      PANDARY_TEST_PART: ${{ matrix.part }}/3
+      PANDARY_DATABASE_URL: postgresql+psycopg://pandary_integration:pandary_integration_ci_password@127.0.0.1:55432/pandary_integration_ci
+      PANDARY_TEST_DATABASE_URL: postgresql+psycopg://pandary_integration:pandary_integration_ci_password@127.0.0.1:55432/pandary_integration_ci
+      PANDARY_DISPOSABLE_DATABASE: "yes"
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.6-pg17@sha256:7ae6051efd0e60444282c27c7e141af07f322ce033300e727a49c3dd11075e38
+        env:
+          POSTGRES_USER: pandary_integration
+          POSTGRES_PASSWORD: pandary_integration_ci_password
+          POSTGRES_DB: pandary_integration_ci
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U pandary_integration -d pandary_integration_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.29"
+          enable-cache: true
+
+      - name: Install Python and locked dependencies
+        run: |
+          uv python install 3.14
+          uv sync --locked --all-packages
+
+      - name: Verify PostgreSQL/pgvector migrations and integration tests
+        run: ./scripts/verify-postgres.sh
+
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install Node
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install locked dependencies
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.9.0 --activate
+          pnpm install --frozen-lockfile
+
+      - name: Check, test, and build
+        run: |
+          python3 scripts/static_checks.py --group web
+          pnpm --filter @pandary/web test
+
+      - name: Install browser for provider-configuration acceptance
+        run: pnpm --filter @pandary/web exec playwright install --with-deps chromium
+
+      - name: Run browser acceptance
+        run: pnpm --filter @pandary/web test:e2e
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api-level: 30
+            profile: pixel_2
+          - api-level: 36
+            profile: pixel_6
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install JDK
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/**/*.gradle*
+            apps/android/gradle/libs.versions.toml
+            apps/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: ""
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Run Android static checks
+        run: python3 ../../scripts/android_static_checks.py --download-tools
+
+      - name: Test, lint, and assemble
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug assembleDebugAndroidTest
+
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run Android ${{ matrix.api-level }} instrumentation
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: ${{ matrix.api-level }}
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          working-directory: apps/android
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          script: ./gradlew --no-daemon connectedDebugAndroidTest
+
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Validate Compose and build images
+        run: |
+          docker compose config
+          docker compose build postgres api web
+
+  siglip-embedding-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.29"
+          enable-cache: true
+
+      - name: Test and type-check the SigLIP embedding server
+        working-directory: tools/siglip-embedding-server
+        run: |
+          uv python install 3.14
+          uv sync --locked
+          uv run --locked pytest
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked mypy
+          uv run --locked basedpyright
+
+      - name: Build the SigLIP embedding server image
+        run: docker build --tag pandary-siglip-embedding:ci tools/siglip-embedding-server
+
+  dependencies:
+    # A vulnerability published today is not the fault of an open pull request.
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.29"
+          enable-cache: true
+
+      - name: Install Python and locked dependencies
+        run: |
+          uv python install 3.14
+          uv sync --locked --all-packages
+
+      - name: Run pip-audit on the locked Python workspace
+        run: |
+          uv export --locked --all-packages --no-emit-project --no-hashes --format requirements-txt > /tmp/pandary-requirements.txt
+          # CVE-2026-137940 (Pillow, no fixed release) needs ImageMath on a TIFF; Pandary uses neither.
+          uvx --python 3.14 pip-audit==2.10.1 --requirement /tmp/pandary-requirements.txt --no-deps --disable-pip \
+            --ignore-vuln CVE-2026-137940
+
+      - name: Install Node and pnpm
+        if: ${{ !cancelled() }}
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Install pnpm
+        if: ${{ !cancelled() }}
+        run: |
+          corepack enable
+          corepack prepare pnpm@11.9.0 --activate
+
+      - name: Run pnpm audit
+        if: ${{ !cancelled() }}
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm audit --audit-level high
+
+      - name: Install JDK
+        if: ${{ !cancelled() }}
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+          cache-dependency-path: |
+            apps/android/**/*.gradle*
+            apps/android/gradle/libs.versions.toml
+            apps/android/gradle/wrapper/gradle-wrapper.properties
+
+      - name: Set up Android SDK tools
+        if: ${{ !cancelled() }}
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407
+        with:
+          packages: ""
+
+      - name: Install Android SDK packages
+        if: ${{ !cancelled() }}
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install OSV Scanner
+        if: ${{ !cancelled() }}
+        run: |
+          curl --fail --silent --show-error --location \
+            --output /tmp/osv-scanner \
+            https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_linux_amd64
+          printf '%s  %s\n' \
+            8ef2f8645e489d8801cfa658c6e7baca2a51e8972170a09e80bedd4ccb768494 \
+            /tmp/osv-scanner | sha256sum --check --strict
+          sudo install -m 0755 /tmp/osv-scanner /usr/local/bin/osv-scanner
+
+      - name: Scan the Android app's shipped dependencies with OSV
+        if: ${{ !cancelled() }}
+        working-directory: apps/android
+        run: |
+          cat > /tmp/pandary-gradle-lock-init.gradle <<'EOF'
+          allprojects {
+            configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+              resolutionStrategy.activateDependencyLocking()
+            }
+          }
+          EOF
+          ./gradlew --init-script /tmp/pandary-gradle-lock-init.gradle --no-daemon --write-locks :app:dependencies --configuration releaseRuntimeClasspath > /dev/null
+          osv-scanner scan source --lockfile app/gradle.lockfile
+
+  distribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b
+        with:
+          version: "0.11.29"
+
+      - name: Install distribution linters
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes shellcheck
+          curl --fail --silent --show-error --location \
+            --output /tmp/actionlint.tar.gz \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          printf '%s  %s\n' \
+            8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8 \
+            /tmp/actionlint.tar.gz | sha256sum --check --strict
+          tar -xzf /tmp/actionlint.tar.gz -C /tmp actionlint
+          sudo install -m 0755 /tmp/actionlint /usr/local/bin/actionlint
+
+      - name: Verify production distribution scripts without containers
+        run: |
+          uv python install 3.14
+          uv sync --locked --all-packages
+          shellcheck -x deploy/production/pandaryctl
+          shellcheck infra/docker/pandary-drop-privileges infra/docker/pandary-container-entrypoint
+          test -x deploy/production/pandaryctl
+          bash -n deploy/production/pandaryctl
+          sh -n infra/docker/pandary-drop-privileges infra/docker/pandary-container-entrypoint
+          actionlint .github/workflows/ci.yml .github/workflows/release.yml
+          # The single-quoted program is evaluated by PowerShell, not Bash.
+          # shellcheck disable=SC2016
+          pwsh -NoProfile -Command '$errors = $null; [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "deploy/production/pandary-wsl.ps1"), [ref]$null, [ref]$errors) > $null; if ($errors.Count) { $errors | Format-List | Out-String | Write-Error; exit 1 }'
+          uv run --locked --all-packages ruff format --check deploy/production/tests
+          uv run --locked --all-packages ruff check deploy/production/tests
+          uv run --locked --all-packages pytest deploy/production/tests/test_distribution_contract.py

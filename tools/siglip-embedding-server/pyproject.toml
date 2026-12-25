@@ -1,0 +1,67 @@
+[project]
+name = "siglip-embedding-server"
+version = "0.1.0"
+description = "OpenAI-compatible embedding server for SigLIP 2 base"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi>=0.116",
+    "numpy>=2.3",
+    "onnxruntime>=1.32",
+    "pillow>=12.2,<14",
+    "tokenizers>=1.0",
+    "uvicorn>=0.35",
+]
+
+[project.scripts]
+siglip-embedding-server = "siglip_embedding_server.__main__:main"
+
+[dependency-groups]
+dev = [
+    "basedpyright==1.40.2",
+    "httpx>=0.28",
+    "mypy==2.3.0",
+    "pytest>=8.4",
+    "ruff==0.16.1",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/siglip_embedding_server"]
+
+[tool.pytest.ini_options]
+addopts = ["--strict-config", "--strict-markers", "-ra"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "RUF", "C4", "PIE", "T10", "ISC", "G"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[[tool.mypy.overrides]]
+module = ["onnxruntime", "onnxruntime.*"]
+ignore_missing_imports = true
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+mypy_path = "src"
+files = ["src", "tests"]
+
+[tool.basedpyright]
+include = ["src", "tests"]
+exclude = ["**/__pycache__", ".venv"]
+pythonVersion = "3.14"
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportImportCycles = "error"
