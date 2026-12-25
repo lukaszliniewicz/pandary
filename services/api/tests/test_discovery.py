@@ -10,6 +10,7 @@ import pytest
 from zeroconf import IPVersion, ServiceInfo
 from zeroconf.asyncio import AsyncZeroconf
 
+from pandary import __version__
 from pandary.config import Settings
 from pandary.discovery import (
     API_PATH,
@@ -140,7 +141,7 @@ def test_service_info_contains_only_the_versioned_public_contract() -> None:
         "tls": "1",
         "origin": "https://pandary.example.test:8443",
         "id": str(instance_id),
-        "version": "0.2.0-alpha.1",
+        "version": __version__,
     }
 
 

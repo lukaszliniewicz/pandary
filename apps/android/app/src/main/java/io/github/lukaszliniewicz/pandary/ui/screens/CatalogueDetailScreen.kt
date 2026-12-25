@@ -466,12 +466,14 @@ fun CatalogueDetailScreen(
         if (cachedOnDevice && entry.canSupplementOnThisPhone() && onSupplement != null) {
             item { SupplementActionsRow(onSupplement) }
         }
-        item {
-            RecordAudioSection(
-                entry = entry,
-                localAudioAvailable = localAudioAvailable,
-                appFilesDir = context.filesDir,
-            )
+        if (entry.hasVoiceNotes()) {
+            item {
+                RecordAudioSection(
+                    entry = entry,
+                    localAudioAvailable = localAudioAvailable,
+                    appFilesDir = context.filesDir,
+                )
+            }
         }
         if (actions.hasAny) {
             item { RecordActionsRow(entry, actions) }

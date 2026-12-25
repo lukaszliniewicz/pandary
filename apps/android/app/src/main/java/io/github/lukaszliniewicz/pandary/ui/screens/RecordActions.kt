@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -72,6 +73,7 @@ import io.github.lukaszliniewicz.pandary.sync.ReviewDecisionRequest
 import io.github.lukaszliniewicz.pandary.text.t
 import io.github.lukaszliniewicz.pandary.ui.components.IconTile
 import io.github.lukaszliniewicz.pandary.ui.components.PandaryCard
+import io.github.lukaszliniewicz.pandary.ui.components.SectionHeading
 import io.github.lukaszliniewicz.pandary.ui.components.StatusPill
 import io.github.lukaszliniewicz.pandary.ui.components.StatusTone
 import io.github.lukaszliniewicz.pandary.ui.theme.PandaryDesign
@@ -115,7 +117,7 @@ internal class RecordActions(
 /** Adds a voice note, photo or written note to the record. */
 @Composable
 internal fun SupplementActionsRow(onSupplement: (CaptureMode) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ActionRow(t("Add")) {
         ActionButton(
             label = t("Voice"),
             icon = Icons.Rounded.Mic,
@@ -139,7 +141,7 @@ internal fun SupplementActionsRow(onSupplement: (CaptureMode) -> Unit) {
 
 @Composable
 internal fun RecordActionsRow(entry: CatalogueEntry, actions: RecordActions) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    ActionRow(t("Edit")) {
         actions.edit?.let { edit ->
             ActionButton(
                 label = t("Edit"),
@@ -219,6 +221,14 @@ private fun MoreItem(label: String, tag: String, action: (() -> Unit)?, closeMen
             action()
         },
     )
+}
+
+@Composable
+private fun ActionRow(title: String, buttons: @Composable RowScope.() -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SectionHeading(title)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), content = buttons)
+    }
 }
 
 /** One button style for the Voice/Photo/Note and Edit/Move/More rows. */

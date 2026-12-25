@@ -5,7 +5,6 @@ import io.github.lukaszliniewicz.pandary.sync.PandaryPrinterApi
 import io.github.lukaszliniewicz.pandary.text.t
 import java.io.IOException
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -114,7 +113,10 @@ open class PandaryServerProbe(private val injectedClient: OkHttpClient? = null) 
 
                     override fun onResponse(call: Call, response: Response) {
                         if (continuation.isActive) {
-                            continuation.resume(response)
+                            // Closing may read from the network, so not on the caller's thread.
+                            continuation.resume(response) { _, value, _ ->
+                                requestClient.dispatcher.executorService.execute(value::close)
+                            }
                         } else {
                             response.close()
                         }

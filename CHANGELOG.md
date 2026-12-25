@@ -17,6 +17,8 @@ Security, and **Before you upgrade** for anything an operator has to do.
 ### Changed
 
 - The Android app is a download of 9 MB instead of 65.
+- On an item's page in the app, the two rows of buttons have headings: Add and Edit.
+- The app's page for splitting an item starts with the explanation; its title is in the bar.
 
 ## 0.2.0-alpha.1
 
