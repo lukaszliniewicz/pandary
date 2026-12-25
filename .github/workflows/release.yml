@@ -261,6 +261,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          awk -v heading="## $VERSION" '/^## /{found = $0 == heading; next} found' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
           gh release create "v$VERSION" \
             "pandary-release-v$VERSION.manifest.json" \
             "pandary-release-v$VERSION.manifest.json.bundle" \
@@ -270,4 +272,4 @@ jobs:
             release-assets/install.sh \
             release-assets/compose.yaml \
             release-assets/backup.sh \
-            --title "Pandary v$VERSION" --generate-notes --latest
+            --title "Pandary v$VERSION" --notes-file notes.md --latest

@@ -299,6 +299,9 @@ private fun PhotoMenu(
     }
 }
 
+internal fun CatalogueEntry.hasVoiceNotes(): Boolean =
+    audioPath != null || evidenceAudio.isNotEmpty() || evidenceAudioCount > 0
+
 /** Voice notes recorded for this record; the original plays from this phone only. */
 @Composable
 internal fun RecordAudioSection(
@@ -313,9 +316,6 @@ internal fun RecordAudioSection(
         }
         .take(DETAIL_MAX_AUDIO_EVIDENCE)
         .toList()
-    if (entry.audioPath == null && canonicalAudio.isEmpty() && entry.evidenceAudioCount == 0) {
-        return
-    }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(t("Voice notes"), style = MaterialTheme.typography.titleMedium)
         PandaryCard(modifier = Modifier.fillMaxWidth()) {

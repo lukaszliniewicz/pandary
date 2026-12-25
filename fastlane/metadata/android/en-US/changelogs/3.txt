@@ -1,0 +1,1 @@
+Signing in with a password and a pairing code now works with a server at home. The download is 9 MB instead of 65.

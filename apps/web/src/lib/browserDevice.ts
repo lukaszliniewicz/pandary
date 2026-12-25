@@ -30,7 +30,7 @@ export function browserDevice(): DeviceInput {
     id: stableDeviceId(),
     display_name: platform ? `${platform} browser` : "Web browser",
     platform: "web",
-    app_version: "0.2.0-alpha.1",
+    app_version: "0.2.0-alpha.2",
     api_version: "v1",
   };
 }

@@ -3977,7 +3977,7 @@ msgstr "Ustawienia"
 msgid "Shopping list"
 msgstr "Lista zakupów"
 
-#: ui/PandaryApp.kt ui/screens/CatalogueDetailScreen.kt ui/screens/QueueScreen.kt ui/screens/RecordActions.kt ui/screens/SplitEditor.kt
+#: ui/PandaryApp.kt ui/screens/CatalogueDetailScreen.kt ui/screens/QueueScreen.kt ui/screens/RecordActions.kt
 msgid "Split into items"
 msgstr "Podziel na przedmioty"
 
@@ -8461,6 +8461,10 @@ msgstr "Pozostało: {queueCount, plural, one {# działanie} few {# działania} m
 msgid "{retainedCount, plural, one {# item is safely kept from another workspace. It won’t sync to this workspace.} other {# items are safely kept from another workspace. They won’t sync to this workspace.}} Switch back to the original workspace to continue."
 msgstr "{retainedCount, plural, one {Telefon bezpiecznie przechowuje # element z innej przestrzeni. Nie zostanie on zsynchronizowany z tą przestrzenią.} few {Telefon bezpiecznie przechowuje # elementy z innej przestrzeni. Nie zostaną one zsynchronizowane z tą przestrzenią.} many {Telefon bezpiecznie przechowuje # elementów z innej przestrzeni. Nie zostaną one zsynchronizowane z tą przestrzenią.} other {Telefon bezpiecznie przechowuje # elementu z innej przestrzeni. Nie zostaną one zsynchronizowane z tą przestrzenią.}} Aby kontynuować, wróć do pierwotnej przestrzeni."
 
+#: ui/screens/RecordActions.kt ui/screens/StockScreens.kt
+msgid "Add"
+msgstr "Dodaj"
+
 #: ui/screens/RecordActions.kt
 msgid "Archive item"
 msgstr "Zarchiwizuj przedmiot"
@@ -9454,10 +9458,6 @@ msgid "Let Pandary choose from this proposed item's assigned evidence."
 msgstr "Pandary wybierze z materiałów przypisanych do tego proponowanego przedmiotu."
 
 #: ui/screens/SplitEditor.kt
-msgid "Manual split"
-msgstr "Podział ręczny"
-
-#: ui/screens/SplitEditor.kt
 msgid "Note for lineage (optional)"
 msgstr "Notatka do historii pochodzenia (opcjonalnie)"
 
@@ -9514,10 +9514,6 @@ msgid "Review all proposed item groups before queueing. Original evidence stays 
 msgstr "Przed dodaniem do kolejki sprawdź wszystkie proponowane grupy przedmiotów. Oryginalne materiały pozostają wspólne; serwer potwierdza propozycję, zanim utworzy historię pochodzenia."
 
 #: ui/screens/SplitEditor.kt
-msgid "Review proposal"
-msgstr "Sprawdź propozycję"
-
-#: ui/screens/SplitEditor.kt
 msgid "Save to Queue"
 msgstr "Zapisz w Kolejce"
 
@@ -9552,10 +9548,6 @@ msgstr "{count, plural, one {# wynik} few {# wyniki} many {# wyników} other {# 
 #: ui/screens/SplitEditor.kt
 msgid "{count, plural, one {# split result} other {# split results}}"
 msgstr "{count, plural, one {# wynik podziału} few {# wyniki podziału} many {# wyników podziału} other {# wyniku podziału}}"
-
-#: ui/screens/StockScreens.kt
-msgid "Add"
-msgstr "Dodaj"
 
 #: ui/screens/StockScreens.kt
 msgid "Bought"

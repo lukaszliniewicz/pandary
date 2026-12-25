@@ -560,6 +560,7 @@ class PrinterSyncRepository(
         val loginTransport = mobileLoginTransportFor(trust, pairing)
         val previousPairing = pairing?.let { PandaryNetworkClients.pairingForOrigin(normalizedUrl) }
         val loginClient = clientForMobileLoginTransport(endpoint, loginTransport)
+        var pairingImported = false
         var pairingCommitted = false
         mutableState.value = PrinterServerState(
             status = "connecting",
@@ -612,7 +613,10 @@ class PrinterSyncRepository(
                 serverInstanceId = metadata.instanceId,
                 trust = trust,
             )
-            pairing?.let(PandaryNetworkClients::importPairing)
+            if (pairing != null) {
+                pairingImported = true
+                PandaryNetworkClients.importPairing(pairing)
+            }
             saveSession(session) { pairingCommitted = true }
             if (session.mustChangePassword) {
                 mutableState.value = stateFromSession(
@@ -628,7 +632,7 @@ class PrinterSyncRepository(
             }
         } catch (error: Throwable) {
             try {
-                pairing?.takeUnless { pairingCommitted }?.let {
+                pairing?.takeIf { pairingImported && !pairingCommitted }?.let {
                     if (previousPairing == null) {
                         PandaryNetworkClients.removePairing(normalizedUrl, it.instanceId)
                     } else {

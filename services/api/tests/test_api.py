@@ -4,6 +4,7 @@ import httpx
 import pytest
 from pydantic import AnyHttpUrl
 
+from pandary import __version__
 from pandary.config import Settings
 from pandary.main import create_app
 
@@ -20,12 +21,12 @@ async def test_health_and_metadata_contracts() -> None:
     assert health.json() == {
         "status": "ok",
         "service": "pandary-api",
-        "version": "0.2.0-alpha.1",
+        "version": __version__,
     }
     assert metadata.status_code == 200
     assert metadata.json()["name"] == "Pandary"
     assert metadata.json()["service"] == "pandary-api"
-    assert metadata.json()["version"] == "0.2.0-alpha.1"
+    assert metadata.json()["version"] == __version__
     assert metadata.json()["api_version"] == "v1"
     assert metadata.json()["python_target"] == "3.14"
     assert uuid.UUID(metadata.json()["instance_id"]).version == 4

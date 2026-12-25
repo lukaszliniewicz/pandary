@@ -1,6 +1,6 @@
 [project]
 name = "pandary-api"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Pandary HTTP API and domain service"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"

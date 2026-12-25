@@ -35,43 +35,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.lukaszliniewicz.pandary.text.t
 import io.github.lukaszliniewicz.pandary.ui.theme.PandaryDesign
-
-@Composable
-fun PageHeading(
-    eyebrow: String,
-    title: String,
-    description: String,
-    modifier: Modifier = Modifier,
-    descriptionMaxLines: Int = Int.MAX_VALUE,
-) {
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-    ) {
-        Text(
-            text = eyebrow.uppercase(),
-            color = MaterialTheme.colorScheme.primary,
-            style = MaterialTheme.typography.labelMedium,
-            letterSpacing = 1.25.sp,
-        )
-        Text(
-            text = title,
-            modifier = Modifier.semantics { heading() },
-            color = MaterialTheme.colorScheme.onBackground,
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        Text(
-            text = description,
-            color = PandaryDesign.colors.muted,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = descriptionMaxLines,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
 
 @Composable
 fun SectionHeading(title: String, modifier: Modifier = Modifier, description: String? = null) {

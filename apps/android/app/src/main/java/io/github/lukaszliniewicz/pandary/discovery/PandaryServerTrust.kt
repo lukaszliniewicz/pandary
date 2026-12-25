@@ -518,7 +518,7 @@ object PandaryTlsClients {
             eldest: MutableMap.MutableEntry<PandaryClientIdentity, OkHttpClient>,
         ): Boolean {
             if (size <= MAX_CACHED_CLIENTS) return false
-            eldest.value.connectionPool.evictAll()
+            eldest.value.closeConnections()
             return true
         }
     }
@@ -573,11 +573,19 @@ object PandaryTlsClients {
             while (iterator.hasNext()) {
                 val entry = iterator.next()
                 if (entry.key.origin == normalized) {
-                    entry.value.connectionPool.evictAll()
+                    entry.value.closeConnections()
                     iterator.remove()
                 }
             }
         }
+    }
+
+    /**
+     * Closing a TLS connection writes to it, and Android refuses that on the main thread,
+     * where signing in with a password runs.
+     */
+    private fun OkHttpClient.closeConnections() {
+        dispatcher.executorService.execute { connectionPool.evictAll() }
     }
 
     private fun canonicalCacheOrigin(origin: String): String =

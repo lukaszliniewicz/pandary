@@ -195,7 +195,10 @@ class PandaryCatalogueSearchApi(
 
                     override fun onResponse(call: Call, response: Response) {
                         if (continuation.isActive) {
-                            continuation.resume(response) { _, value, _ -> value.close() }
+                            // Closing may read from the network, so not on the caller's thread.
+                            continuation.resume(response) { _, value, _ ->
+                                requestClient.dispatcher.executorService.execute(value::close)
+                            }
                         } else {
                             response.close()
                         }

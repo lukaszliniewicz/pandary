@@ -88,6 +88,11 @@ def main() -> int:
         for path, value in actual.items()
         if value != expected[path]
     ]
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8").splitlines()
+    if f"## {canonical}" not in changelog:
+        failures.append(
+            f"CHANGELOG.md: no section for {canonical}, the release takes its notes there"
+        )
     if failures:
         print("Pandary release versions are inconsistent:", file=sys.stderr)
         for failure in failures:

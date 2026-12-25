@@ -1,0 +1,1 @@
+Logowanie hasłem i kodem parowania działa teraz także z domowym serwerem. Aplikacja zajmuje przy pobieraniu 9 MB zamiast 65.

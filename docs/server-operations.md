@@ -237,7 +237,7 @@ A vault key is removed only when nothing is encrypted with it any more.
 With [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/) 3.1.3 or newer:
 
 ```sh
-VERSION=0.2.0-alpha.1
+VERSION=0.2.0-alpha.2
 cosign verify-blob \
   --bundle "pandary-release-v$VERSION.SHA256SUMS.bundle" \
   --certificate-identity "https://github.com/lukaszliniewicz/pandary/.github/workflows/release.yml@refs/tags/v$VERSION" \

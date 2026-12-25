@@ -60,7 +60,6 @@ import io.github.lukaszliniewicz.pandary.media.tilePixels
 import io.github.lukaszliniewicz.pandary.text.kindName
 import io.github.lukaszliniewicz.pandary.text.t
 import io.github.lukaszliniewicz.pandary.ui.components.IconTile
-import io.github.lukaszliniewicz.pandary.ui.components.PageHeading
 import io.github.lukaszliniewicz.pandary.ui.components.PandaryCard
 import io.github.lukaszliniewicz.pandary.ui.components.SectionHeading
 import io.github.lukaszliniewicz.pandary.ui.theme.PandaryDesign
@@ -85,10 +84,8 @@ fun SplitEditorScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item {
-            PageHeading(
-                eyebrow = if (draft.isProposal) t("Review proposal") else t("Manual split"),
-                title = t("Split into items"),
-                description = if (draft.isProposal) {
+            Text(
+                text = if (draft.isProposal) {
                     t(
                         "Review all proposed item groups before queueing. Original evidence stays shared; the server confirms the proposal before it creates lineage.",
                     )
@@ -98,6 +95,8 @@ fun SplitEditorScreen(
                         "kind" to kindName(draft.source.kindLabel),
                     )
                 },
+                color = PandaryDesign.colors.muted,
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
         if (!draft.isProposal) {
