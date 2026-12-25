@@ -1,5 +1,6 @@
 package io.github.lukaszliniewicz.pandary.ui
 
+import android.Manifest
 import android.os.SystemClock
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.platform.app.InstrumentationRegistry
 import io.github.lukaszliniewicz.pandary.MainActivity
 import io.github.lukaszliniewicz.pandary.domain.CaptureProcessingTiming
 import io.github.lukaszliniewicz.pandary.domain.CaptureRecord
@@ -42,6 +44,10 @@ class CaptureWorkflowTest {
     @Before
     fun prepareDisposableApp() {
         assumeTrue(compose.activity.packageName.endsWith(".audit"))
+        listOf(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO).forEach {
+            InstrumentationRegistry.getInstrumentation().uiAutomation
+                .grantRuntimePermission(compose.activity.packageName, it)
+        }
         compose.runOnUiThread {
             viewModel = ViewModelProvider(compose.activity)[PandaryViewModel::class.java]
         }
