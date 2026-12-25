@@ -171,6 +171,8 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: ${{ matrix.profile }}
+          # The on-screen keyboard moves dialogs while a test is tapping them.
+          enable-hw-keyboard: true
           working-directory: apps/android
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
           script: ./gradlew --no-daemon connectedDebugAndroidTest
