@@ -55,6 +55,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
+import io.github.lukaszliniewicz.pandary.BuildConfig
 import io.github.lukaszliniewicz.pandary.discovery.PandaryConnectPayload
 import io.github.lukaszliniewicz.pandary.discovery.PandaryPairingPayload
 import io.github.lukaszliniewicz.pandary.discovery.PandarySignInPayload
@@ -332,11 +333,13 @@ internal fun ServerLoginDialog(
             emailContent()
             passwordContent()
         }
-        Text(
-            t("The debug build permits a local HTTP server; release builds require HTTPS."),
-            color = PandaryDesign.colors.muted,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (BuildConfig.DEBUG) {
+            Text(
+                t("The debug build permits a local HTTP server; release builds require HTTPS."),
+                color = PandaryDesign.colors.muted,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 
     AlertDialog(
