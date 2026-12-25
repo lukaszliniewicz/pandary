@@ -24,6 +24,11 @@
 <svelte:window onkeydown={(event) => onshortcut(event.key)} />
 
 <button type="button" onclick={() => (open = true)}>Open editor</button>
+<div
+  data-testid="open-elsewhere"
+  role="none"
+  onclick={() => (open = true)}
+></div>
 
 {#if open}
   <Dialog

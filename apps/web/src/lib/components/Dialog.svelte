@@ -4,6 +4,20 @@
   const openDialogs: HTMLElement[] = [];
   let lockedOverflow: string | null = null;
 
+  // A button that is disabled as it opens a dialog has lost its focus by then in some
+  // browsers. It is still where the person was.
+  let lastFocus: EventTarget | null = null;
+  if (typeof document !== "undefined")
+    document.addEventListener("focusin", ({ target }) => (lastFocus = target));
+
+  function focusBeforeOpening(): HTMLElement | null {
+    const active = document.activeElement as HTMLElement | null;
+    if (active && active !== document.body) return active;
+    return lastFocus instanceof HTMLElement && lastFocus.matches(":disabled")
+      ? lastFocus
+      : active;
+  }
+
   const FOCUSABLE = [
     "a[href]",
     "area[href]",
@@ -114,8 +128,7 @@
   onMount(() => {
     if (!labelledby && !label && import.meta.env.DEV)
       console.warn("Dialog needs labelledby or label for its accessible name");
-    const restore =
-      returnFocus ?? (document.activeElement as HTMLElement | null);
+    const restore = returnFocus ?? focusBeforeOpening();
     const element = dialog;
     if (!element) return;
     openDialogs.push(element);

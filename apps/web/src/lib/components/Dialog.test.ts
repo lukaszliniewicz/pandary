@@ -63,6 +63,25 @@ describe("Dialog", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  it("returns focus to an opener that was disabled as the dialog opened", async () => {
+    render(DialogHarness);
+    const opener = screen.getByRole<HTMLButtonElement>("button", {
+      name: "Open editor",
+    });
+    opener.focus();
+    // Some browsers take the focus from a control the moment it is disabled.
+    opener.blur();
+    opener.disabled = true;
+    await fireEvent.click(screen.getByTestId("open-elsewhere"));
+    await tick();
+    opener.disabled = false;
+
+    await fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await tick();
+
+    expect(document.activeElement).toBe(opener);
+  });
+
   it("ignores Escape and the backdrop while busy", async () => {
     const onclosed = vi.fn();
     render(DialogHarness, { props: { busy: true, onclosed } });

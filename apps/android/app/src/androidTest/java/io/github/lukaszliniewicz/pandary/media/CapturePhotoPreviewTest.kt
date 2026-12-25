@@ -73,6 +73,8 @@ class CapturePhotoPreviewTest {
                 this[lastIndex] = (this[lastIndex].toInt() xor 1).toByte()
             }
             photo.writeBytes(alteredBytes)
+            // Android 11 keeps this time in whole seconds, too coarse for two writes in a row.
+            photo.setLastModified(photo.lastModified() + 5_000L)
 
             assertEquals(originalBytes.size, alteredBytes.size)
             val stillReadable = loadCapturePhotoPreviewBitmap(
