@@ -95,7 +95,8 @@ Download `pandary-VERSION.apk` from the [latest
 release](https://github.com/lukaszliniewicz/pandary/releases/latest) and open it on a phone
 or tablet with Android 11 or newer.
 [Obtainium](https://github.com/ImranR98/Obtainium) can keep it up to date from the same
-page. I am working on getting it into F-Droid.
+page. F-Droid takes apps after six months of public development, so I plan to [submit it in
+June 2027](https://github.com/lukaszliniewicz/pandary/issues/6).
 
 The app keeps your catalogue on the device, so you can look things up and add new ones in
 a cellar without a signal; they are sent when the server is within reach again. Photos
